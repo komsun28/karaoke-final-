@@ -23,7 +23,7 @@ jobs:
           cp icon.png manifest.json app/www/ 2>/dev/null || true
           cd app
           npm init -y
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/local-notifications@7
           npx cap init TkaraOK com.tkaraok.app --web-dir www
           npx cap add android
 
@@ -47,13 +47,32 @@ jobs:
           p='app/android/app/src/main/AndroidManifest.xml'
           s=open(p).read()
           perms=''.join(f'<uses-permission android:name="android.permission.{n}" />\n    ' for n in
-              ['MANAGE_EXTERNAL_STORAGE','READ_EXTERNAL_STORAGE','WRITE_EXTERNAL_STORAGE','WAKE_LOCK'])
+              ['MANAGE_EXTERNAL_STORAGE','READ_EXTERNAL_STORAGE','WRITE_EXTERNAL_STORAGE','WAKE_LOCK','POST_NOTIFICATIONS'])
           s=s.replace('<application',perms+'<application android:requestLegacyExternalStorage="true"',1)
           s=s.replace('<activity','<activity android:screenOrientation="sensorLandscape"',1)
           open(p,'w').write(s)
           g='app/android/app/build.gradle'
           s=open(g).read().replace('versionCode 1\n','versionCode ${{ github.run_number }} + 100\n')
           open(g,'w').write(s)
+          PY
+
+      - name: Make app icon
+        run: |
+          pip install pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw, ImageFilter
+          src=Image.open('icon.png').convert('RGBA').resize((1024,1024),Image.LANCZOS)
+          fg=src.filter(ImageFilter.GaussianBlur(40))
+          small=src.resize((840,840),Image.LANCZOS)
+          mask=Image.new('L',(840,840),0)
+          ImageDraw.Draw(mask).rectangle((40,40,800,800),fill=255)
+          fg.paste(small,(92,92),mask.filter(ImageFilter.GaussianBlur(20)))
+          res='app/android/app/src/main/res'
+          for d,k in dict(mdpi=1,hdpi=1.5,xhdpi=2,xxhdpi=3,xxxhdpi=4).items():
+              m=f'{res}/mipmap-{d}'
+              for n in ('ic_launcher','ic_launcher_round'):
+                  src.resize((int(48*k),)*2,Image.LANCZOS).save(f'{m}/{n}.png')
+              fg.resize((int(108*k),)*2,Image.LANCZOS).save(f'{m}/ic_launcher_foreground.png')
           PY
 
       - name: Build APK
