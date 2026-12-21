@@ -4778,14 +4778,28 @@ window.addEventListener('unhandledrejection', function(ev){
 (function(){
 'use strict';
 /* ===== แก้แค่ 3 บรรทัดนี้ ===== */
-var APP_VERSION='1.02';                 // เวอร์ชั่นของไฟล์นี้ ทุกครั้งที่ออกไฟล์ใหม่ให้เพิ่มเลขนี้
+var APP_VERSION='1.03';                 // เวอร์ชั่นของไฟล์นี้ ทุกครั้งที่ออกไฟล์ใหม่ให้เพิ่มเลขนี้
 var UPDATE_VERSION_FILE_ID='1qdlTsaHrtGtBlc5LCGR24fZPEIZm4RU0';
 var UPDATE_HTML_FILE_ID='10_vX3GvZeDsqsxay6-AQ1gXQMPjuuHqp';          // <-- ใส่ FILE_ID ของ version.json ใน Google Drive ตรงนี้
-var UPDATE_CHECK_HOURS=6;               // เช็คอัตโนมัติทุกกี่ชั่วโมง
+var UPDATE_CHECK_HOURS=0;               // เช็คอัตโนมัติทุกกี่ชั่วโมง
 /* ============================== */
 var PROXY='https://aged-snowflake-3208.k47893756.workers.dev';
 function driveUrls(id){return [PROXY+'/download/'+encodeURIComponent(id),PROXY+'/file/'+encodeURIComponent(id),'https://drive.google.com/uc?export=download&id='+encodeURIComponent(id)];}
+/* ใน APK ใช้ CapacitorHttp ก่อน เพราะ WebView ติด CORS ของ Google Drive */
+function nativeGet(url){
+  return Capacitor.Plugins.CapacitorHttp.get({url:url,responseType:'text',connectTimeout:15000,readTimeout:60000}).then(function(r){
+    if(r.status<200||r.status>=300)throw new Error('HTTP '+r.status);
+    var d=typeof r.data==='string'?r.data:JSON.stringify(r.data);
+    return {text:function(){return Promise.resolve(d);}};});
+}
 function fetchFirst(urls,timeout){timeout=timeout||15000;
+  if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.CapacitorHttp){
+    var list=['https://drive.usercontent.google.com/download?export=download&confirm=t&id='+urls[0].split('/').pop()].concat(urls);
+    var next=function(i){return nativeGet(list[i]).then(function(r){return r.text().then(function(t){
+      if(/^\s*<!DOCTYPE html>[\s\S]{0,3000}(Google Drive|Sign[ -]in)/i.test(t))throw new Error('ไฟล์ Drive ยังไม่ได้แชร์');
+      return r;});}).catch(function(e){if(i+1<list.length)return next(i+1);throw e;});};
+    return next(0);
+  }
   function go(i){if(i>=urls.length)return Promise.reject(new Error('download failed'));
     var c=('AbortController' in window)?new AbortController():null;
     var t=c?setTimeout(function(){c.abort();},timeout):null;
@@ -4854,7 +4868,7 @@ window.checkForUpdate=function(manual){
     if(cmpVer(info.version,cur)>0){showBox(info);}
     else if(manual)toast('เป็นเวอร์ชั่นล่าสุดแล้ว '+cur);
     return info;
-  }).catch(function(e){if(manual)toast('เช็คอัพเดทไม่สำเร็จ');return null;});
+  }).catch(function(e){if(manual)toast('เช็คอัพเดทไม่สำเร็จ: '+(e&&e.message||e));return null;});
 };
 /* ล้างตัวอัพเดทกลับไปไฟล์เดิม: เรียก clearUpdate() ใน console */
 window.clearUpdate=function(){localStorage.removeItem('tk_update_html');localStorage.removeItem('tk_update_version');sessionStorage.removeItem('tk_update_applied');location.reload();};
@@ -4968,6 +4982,22 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     d.requestFullscreen().then(lockLand).catch(lockLand);
   },true);
   lockLand();
+})();
+</script>
+<style>
+/* เต็มจอ = เฉพาะจอคำร้อง */
+html:fullscreen .tv-frame{position:fixed!important;inset:0;z-index:80;width:100vw;height:100dvh;padding:0!important;border:0}
+html:fullscreen .tv-frame>*:not(#lyricBox):not(#fsBtn){display:none!important}
+html:fullscreen .tv-frame #lyricBox{width:100%;height:100%;border:0;border-radius:0}
+html:fullscreen .tv-fs{opacity:.45}
+</style>
+<script>
+(function(){
+  var sec=document.getElementById('secSystem');if(!sec)return;
+  var b=document.createElement('button');b.type='button';b.id='tkCheckUpdate';b.className='btn-dark';
+  b.textContent='เช็คอัพเดท (v'+window.TK_APP_VERSION+')';b.style.cssText='width:100%;padding:12px;margin-bottom:8px';
+  b.onclick=function(){if(typeof log==='function')log('กำลังเช็คอัพเดท...');window.checkForUpdate(true);};
+  (sec.querySelector('.sec-panel')||sec).prepend(b);
 })();
 </script>
 </body></html>
