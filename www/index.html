@@ -938,8 +938,8 @@ function toggleMenu(open){
 function toggleLog(){const el=$('log');el.style.display=getComputedStyle(el).display==='none'?'block':'none';}
 function fullscreen(){
  try{
-  if(document.fullscreenElement){document.exitFullscreen&&document.exitFullscreen().catch(()=>{});}
-  else{const d=document.documentElement;if(d.requestFullscreen) d.requestFullscreen().catch(()=>log('อุปกรณ์นี้ไม่รองรับโหมดเต็มจอใน WebView')); else log('อุปกรณ์นี้ไม่รองรับโหมดเต็มจอ');}
+  if(document.fullscreenElement){document.exitFullscreen&&document.exitFullscreen().then(()=>{try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock();}catch(e){}}).catch(()=>{});}
+  else{const d=document.documentElement;if(d.requestFullscreen) d.requestFullscreen().then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');}catch(e){}}).catch(()=>log('อุปกรณ์นี้ไม่รองรับโหมดเต็มจอใน WebView')); else log('อุปกรณ์นี้ไม่รองรับโหมดเต็มจอ');}
  }catch(e){}
 }
 document.addEventListener('fullscreenchange',()=>{
@@ -3972,7 +3972,7 @@ async function scanWithNative(B,abs){
 
 // ===== ออนไลน์: สแกนรายชื่อเพลงจาก Google Drive (ผ่าน Proxy) =====
 // ใช้ Cloudflare Worker proxy แทน API Key โดยตรง — ไม่ต้องใส่คีย์เอง
-const DRIVE_PROXY_BASE = 'https://karaoke-proxy.k47893756.workers.dev';
+const DRIVE_PROXY_BASE = 'https://aged-snowflake-3208.k47893756.workers.dev';
 const DRIVE_LIST_URL   = DRIVE_PROXY_BASE + '/list';
 const DRIVE_FOLDER_MIME = 'application/vnd.google-apps.folder';
 
@@ -4778,10 +4778,11 @@ window.addEventListener('unhandledrejection', function(ev){
 'use strict';
 /* ===== แก้แค่ 3 บรรทัดนี้ ===== */
 var APP_VERSION='1.00';                 // เวอร์ชั่นของไฟล์นี้ ทุกครั้งที่ออกไฟล์ใหม่ให้เพิ่มเลขนี้
-var UPDATE_VERSION_FILE_ID='';          // <-- ใส่ FILE_ID ของ version.json ใน Google Drive ตรงนี้
+var UPDATE_VERSION_FILE_ID='1qdlTsaHrtGtBlc5LCGR24fZPEIZm4RU0';
+var UPDATE_HTML_FILE_ID='10_vX3GvZeDsqsxay6-AQ1gXQMPjuuHqp';          // <-- ใส่ FILE_ID ของ version.json ใน Google Drive ตรงนี้
 var UPDATE_CHECK_HOURS=6;               // เช็คอัตโนมัติทุกกี่ชั่วโมง
 /* ============================== */
-var PROXY='https://karaoke-proxy.k47893756.workers.dev';
+var PROXY='https://aged-snowflake-3208.k47893756.workers.dev';
 function driveUrls(id){return [PROXY+'/download/'+encodeURIComponent(id),PROXY+'/file/'+encodeURIComponent(id),'https://drive.google.com/uc?export=download&id='+encodeURIComponent(id)];}
 function fetchFirst(urls,timeout){timeout=timeout||15000;
   function go(i){if(i>=urls.length)return Promise.reject(new Error('download failed'));
@@ -4827,8 +4828,9 @@ function doUpdate(info,btn){
     if(!html||html.length<10000||html.indexOf('TkaraOK')<0||html.indexOf('</html>')<0)throw new Error('ไฟล์อัพเดทไม่ถูกต้อง');
     /* ไฟล์บน Drive อาจเป็นตัวเก่าที่ยังไม่ฝัง ID: ฉีด ID + Worker ใหม่เข้าไปก่อนเก็บ ใช้ต่อได้ทุกรอบ */
     html=html.replace(/UPDATE_VERSION_FILE_ID='[^']*'/,"UPDATE_VERSION_FILE_ID='"+UPDATE_VERSION_FILE_ID+"'");
-    if(html.indexOf('UPDATE_HTML_FILE_ID')<0)html=html.replace("UPDATE_VERSION_FILE_ID='"+UPDATE_VERSION_FILE_ID+"';","UPDATE_VERSION_FILE_ID='"+UPDATE_VERSION_FILE_ID+"';\nvar UPDATE_HTML_FILE_ID='"+UPDATE_HTML_FILE_ID+"';");
-    html=html.split('karaoke-proxy.k47893756.workers.dev').join('aged-snowflake-3208.k47893756.workers.dev');
+    if(/var UPDATE_HTML_FILE_ID='[^']*'/.test(html))html=html.replace(/var UPDATE_HTML_FILE_ID='[^']*'/,"var UPDATE_HTML_FILE_ID='"+UPDATE_HTML_FILE_ID+"'");
+    else html=html.replace("UPDATE_VERSION_FILE_ID='"+UPDATE_VERSION_FILE_ID+"';","UPDATE_VERSION_FILE_ID='"+UPDATE_VERSION_FILE_ID+"';\nvar UPDATE_HTML_FILE_ID='"+UPDATE_HTML_FILE_ID+"';");
+    html=html.split('aged-snowflake-3208.k47893756.workers.dev').join('aged-snowflake-3208.k47893756.workers.dev');
     localStorage.setItem('tk_update_html',html);
     localStorage.setItem('tk_update_version',String(info.version));
     sessionStorage.removeItem('tk_update_applied');
