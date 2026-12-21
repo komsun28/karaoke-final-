@@ -1,0 +1,7 @@
+{
+  "appId": "com.komsan.tkaraok",
+  "appName": "TkaraOK",
+  "webDir": "www",
+  "server": {"androidScheme": "https", "cleartext": true},
+  "android": {"allowMixedContent": true, "webContentsDebuggingEnabled": false}
+}
