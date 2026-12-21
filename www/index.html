@@ -5,10 +5,11 @@
 <!-- TkaraOK Auto Update : boot cached HTML (additive only) -->
 <script>
 (function(){try{
+  if(window.__tkBooted)return;
   var v=localStorage.getItem('tk_update_version'),h=localStorage.getItem('tk_update_html');
-  if(v&&h&&h.length>10000&&h.indexOf('TkaraOK')>-1&&sessionStorage.getItem('tk_update_applied')!==v){
-    sessionStorage.setItem('tk_update_applied',v);
-    document.open();document.write(h);document.close();
+  if(v&&h&&h.length>10000&&h.indexOf('TkaraOK')>-1&&h.indexOf('__tkBooted')>-1){
+    window.__tkBooted=true;
+    document.write(h+'<plaintext hidden style="display:none">'); /* กลืนโค้ดเก่าที่เหลือ ไม่ให้รันซ้อน */
   }
 }catch(e){}})();
 </script>
@@ -4777,9 +4778,9 @@ window.addEventListener('unhandledrejection', function(ev){
 (function(){
 'use strict';
 /* ===== แก้แค่ 3 บรรทัดนี้ ===== */
-var APP_VERSION='1.01';                 // เวอร์ชั่นของไฟล์นี้ ทุกครั้งที่ออกไฟล์ใหม่ให้เพิ่มเลขนี้
+var APP_VERSION='1.02';                 // เวอร์ชั่นของไฟล์นี้ ทุกครั้งที่ออกไฟล์ใหม่ให้เพิ่มเลขนี้
 var UPDATE_VERSION_FILE_ID='1qdlTsaHrtGtBlc5LCGR24fZPEIZm4RU0';
-var UPDATE_HTML_FILE_ID='1ZT8vVAArJxYrl9hUG2zwJsB5khrW0VHw';          // <-- ใส่ FILE_ID ของ version.json ใน Google Drive ตรงนี้
+var UPDATE_HTML_FILE_ID='10_vX3GvZeDsqsxay6-AQ1gXQMPjuuHqp';          // <-- ใส่ FILE_ID ของ version.json ใน Google Drive ตรงนี้
 var UPDATE_CHECK_HOURS=6;               // เช็คอัตโนมัติทุกกี่ชั่วโมง
 /* ============================== */
 var PROXY='https://aged-snowflake-3208.k47893756.workers.dev';
@@ -4950,4 +4951,25 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 <!-- ===== /MENU 7 ปุ่ม ===== -->
+<script>
+/* เต็มจอแนวนอนเมื่อผู้ใช้กดเล่น (Android ต้องมีการแตะจอก่อนจึงยอมเข้าเต็มจอ) */
+(function(){
+  function lockLand(){
+    try{var P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.ScreenOrientation;
+      if(P&&P.lock){P.lock({orientation:'landscape'}).catch(function(){});return;}
+      if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){});
+    }catch(e){}
+  }
+  document.addEventListener('click',function(e){
+    if(!e.target.closest||!e.target.closest('#playBtn,.wa-row'))return;
+    if(e.target.closest('#playBtn')&&typeof playing!=='undefined'&&playing)return; /* กดหยุดชั่วคราว ไม่ต้องเข้าเต็มจอ */
+    var d=document.documentElement;
+    if(document.fullscreenElement||!d.requestFullscreen){lockLand();return;}
+    d.requestFullscreen().then(lockLand).catch(lockLand);
+  },true);
+  lockLand();
+})();
+</script>
 </body></html>
+
+<plaintext hidden style="display:none">
