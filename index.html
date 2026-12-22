@@ -432,135 +432,29 @@ html:fullscreen .tv-frame .tv-fs,.tv-frame.tk-fake-fs .tv-fs{top:auto!important;
 </style>
 </head><body>
 <script>
-// ===== TkaraOK Fullscreen + Landscape Mode v1.0.1 =====
 (function(){
-  if(window.__tkFs) return; window.__tkFs=1;
-  
-  let ScreenOrientation = null;
-  let isLandscape = false;
-  let originalOrientation = null;
-
-  // โหลด Capacitor Screen Orientation plugin
-  async function loadPlugin(){
+  if(window.__tkUpd) return;
+  window.__tkUpd=1;
+  var V='https://raw.githubusercontent.com/komsun28/karaoke-final-/main/version.json';
+  var K='tk_ver';
+  async function c(){
     try{
-      if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.ScreenOrientation){
-        ScreenOrientation = window.Capacitor.Plugins.ScreenOrientation;
-        console.log('✅ ScreenOrientation plugin loaded');
+      var r=await fetch(V+'?t='+Date.now());
+      if(!r.ok) return;
+      var d=await r.json();
+      var cur=localStorage.getItem(K)||'1.0.0';
+      if(d.version && d.version!==cur){
+        var b=document.createElement('div');
+        b.id='tkUpd';
+        b.style.cssText='position:fixed;top:0;left:0;right:0;background:#c00;color:#fff;padding:10px;z-index:999999;text-align:center;font:600 13px system-ui;box-shadow:0 2px 8px rgba(0,0,0,.4)';
+        b.innerHTML='🎵 มีเวอร์ชันใหม่ <b>v'+d.version+'</b>! <button onclick="window.location.href=\'https://github.com/komsun28/karaoke-final-/releases/latest\'" style="margin:0 6px;padding:4px 12px;background:#fff;color:#c00;border:0;border-radius:4px;font-weight:700">อัพเดท</button><button onclick="document.getElementById(\'tkUpd\').style.display=\'none\'" style="padding:4px 8px;background:transparent;color:#fff;border:1px solid #fff;border-radius:4px">✕</button>';
+        document.body.appendChild(b);
+        localStorage.setItem(K,d.version);
       }
-    }catch(e){
-      console.log('⚠️ Plugin not available');
-    }
+    }catch(e){}
   }
-
-  // เข้าโหมดเต็มจอ + แนวนอน
-  async function enterLandscape(){
-    const el = document.documentElement;
-    
-    // 1. เข้า fullscreen
-    if(el.requestFullscreen){
-      try{ await el.requestFullscreen(); }catch(e){ console.log('Fullscreen error:', e); }
-    }
-    
-    // 2. ล็อก orientation เป็นแนวนอน (เฉพาะใน APK)
-    if(ScreenOrientation){
-      try{
-        originalOrientation = await ScreenOrientation.orientation();
-        await ScreenOrientation.lock({ orientation: 'landscape' });
-        console.log('✅ Locked to landscape');
-      }catch(e){ console.log('Orientation lock error:', e); }
-    }
-    
-    isLandscape = true;
-    document.body.classList.add('tk-landscape');
-    console.log('🎬 Entered landscape fullscreen mode');
-  }
-
-  // ออกจากโหมดเต็มจอ + กลับแนวตั้ง
-  async function exitLandscape(){
-    // 1. ออกจาก fullscreen
-    if(document.fullscreenElement){
-      try{ await document.exitFullscreen(); }catch(e){}
-    }
-    
-    // 2. ปลดล็อก orientation (กลับเป็น portrait)
-    if(ScreenOrientation){
-      try{
-        await ScreenOrientation.unlock();
-        console.log('✅ Orientation unlocked');
-      }catch(e){ console.log('Orientation unlock error:', e); }
-    }
-    
-    isLandscape = false;
-    document.body.classList.remove('tk-landscape');
-    console.log('🔙 Exited landscape mode');
-  }
-
-  // หาปุ่ม ⛶
-  function findFullscreenButton(){
-    return [...document.querySelectorAll('button, [role="button"], span, div, i')]
-      .find(el => el.textContent.trim() === '⛶' || el.innerText.includes('⛶'));
-  }
-
-  // Hook ปุ่ม ⛶
-  function hookButton(){
-    const btn = findFullscreenButton();
-    if(!btn){
-      console.log('⚠️ Fullscreen button not found yet, retrying...');
-      setTimeout(hookButton, 1000);
-      return;
-    }
-    
-    // ลบ event listener เก่า (ถ้ามี)
-    btn.onclick = null;
-    
-    // เพิ่ม click handler
-    btn.addEventListener('click', async (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      
-      if(isLandscape){
-        await exitLandscape();
-      }else{
-        await enterLandscape();
-      }
-    });
-    
-    console.log('✅ Fullscreen button hooked');
-  }
-
-  //监听 fullscreen change
-  document.addEventListener('fullscreenchange', () => {
-    if(!document.fullscreenElement && isLandscape){
-      exitLandscape();
-    }
-  });
-
-  // CSS สำหรับโหมดแนวนอน
-  const style = document.createElement('style');
-  style.textContent = `
-    body.tk-landscape {
-      overflow: hidden;
-    }
-    body.tk-landscape .playlist,
-    body.tk-landscape .menu-panel,
-    body.tk-landscape .import-panel,
-    body.tk-landscape .queue-panel {
-      display: none !important;
-    }
-    body.tk-landscape .lyric-display,
-    body.tk-landscape .player-screen {
-      width: 100vw !important;
-      height: 100vh !important;
-      font-size: 150% !important;
-    }
-  `;
-  document.head.appendChild(style);
-
-  // Init
-  loadPlugin().then(() => {
-    hookButton();
-    console.log('🎵 TkaraOK Fullscreen v1.0.1 ready');
-  });
+  c();
+  setInterval(c,300000);
 })();
 </script>
 
