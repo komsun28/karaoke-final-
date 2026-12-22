@@ -38,9 +38,19 @@ jobs:
       - name: Add permission, plugin and landscape
         run: |
           DIR=app/android/app/src/main/java/com/tkaraok/app
-          mkdir -p $DIR
-          cp ../AllFilesAccessPlugin.java $DIR/ 2>/dev/null || cp ../../../../AllFilesAccessPlugin.java $DIR/ 2>/dev/null || true
-          cat > $DIR/MainActivity.java <<'JAVA'
+          mkdir -p "$DIR"
+          if [ -f AllFilesAccessPlugin.java ]; then
+            python3 - <<'PY'
+          import re
+          s = open('AllFilesAccessPlugin.java').read()
+          s = re.sub(r'package\s+[\w.]+\s*;', 'package com.tkaraok.app;', s, count=1)
+          open('app/android/app/src/main/java/com/tkaraok/app/AllFilesAccessPlugin.java', 'w').write(s)
+          print('PLUGIN_COPIED_OK')
+          PY
+          else
+            echo "WARN: AllFilesAccessPlugin.java not found in repo root"
+          fi
+          cat > "$DIR/MainActivity.java" <<'JAVA'
           package com.tkaraok.app;
           import android.os.Bundle;
           import com.getcapacitor.BridgeActivity;
@@ -74,7 +84,7 @@ jobs:
           src_path='icon.png'
           if not os.path.exists(src_path):
               img=Image.new('RGBA',(1024,1024),(200,0,0,255))
-              ImageDraw.Draw(img).text((200,450),'TK',(255,255,255))
+              ImageDraw.Draw(img).text((300,450),'TK',(255,255,255))
               img.save(src_path)
           src=Image.open(src_path).convert('RGBA').resize((1024,1024),Image.LANCZOS)
           fg=src.filter(ImageFilter.GaussianBlur(40))
@@ -110,7 +120,6 @@ jobs:
             V="1.0.${{ github.run_number }}"
           fi
           echo "ver=$V" >> $GITHUB_OUTPUT
-          echo "tag=v$V" >> $GITHUB_OUTPUT
 
       - name: Delete old 'latest' release
         env:
