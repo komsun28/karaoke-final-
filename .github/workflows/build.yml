@@ -27,7 +27,7 @@ jobs:
           npx cap init TkaraOK com.tkaraok.app --web-dir www
           npx cap add android
 
-      - name: Add permission, plugin and landscape
+      - name: Add permission, plugin and portrait
         run: |
           DIR=app/android/app/src/main/java/com/tkaraok/app
           cp AllFilesAccessPlugin.java $DIR/
@@ -88,7 +88,7 @@ jobs:
           perms=''.join(f'<uses-permission android:name="android.permission.{n}" />\n    ' for n in
               ['MANAGE_EXTERNAL_STORAGE','READ_EXTERNAL_STORAGE','WRITE_EXTERNAL_STORAGE','WAKE_LOCK','POST_NOTIFICATIONS'])
           s=s.replace('<application',perms+'<application android:requestLegacyExternalStorage="true"',1)
-          s=s.replace('<activity','<activity android:screenOrientation="sensorLandscape"',1)
+          s=s.replace('<activity','<activity android:screenOrientation="portrait"',1)
           open(p,'w').write(s)
           g='app/android/app/build.gradle'
           s=open(g).read().replace('versionCode 1\n','versionCode %d\n' % (${{ github.run_number }} + 100))
