@@ -5267,5 +5267,10 @@ document.addEventListener("DOMContentLoaded", () => {
 html .tv-frame.tk-fake-fs #fsBtn{top:auto!important;left:auto!important;right:18px!important;bottom:38px!important;width:52px!important;height:52px!important;font-size:28px!important;border-radius:50%!important;background:rgba(0,0,0,.65)!important;color:#fff!important;border:2px solid #fff!important}
 .tv-frame.tk-fake-fs #lyricBox{padding-left:60px!important;padding-right:60px!important}
 </style>
+<style>/* เต็มจอเมื่อจอเป็นแนวนอนแล้ว (ไม่ต้องหมุน) */
+@media (orientation:landscape){
+.tv-frame.tk-fake-fs{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;transform:none!important;z-index:99990!important;margin:0!important;border:0!important;border-radius:0!important;padding:14px 14px 34px!important;background:#000!important}
+}
+</style>
 </body>
 </html>
