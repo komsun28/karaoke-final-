@@ -402,8 +402,60 @@ body.playing .tv-frame #lyricBox .line .sep{color:var(--lyrColorPlay,#1e3a8a)}
 /* คำร้องที่ผ่านไปแล้ว สีเดียวกับตัววิ่ง แยกจากคำที่ยังไม่ถึง */
 .tv-frame #lyricBox .line .done{color:var(--lyrRun,#dc2626)}
 body.playing .tv-frame #lyricBox .line .done{color:var(--lyrRunPlay,#dc2626)}
-</style></head><body>
-
+</style><style>
+/* เต็มจอ: คำร้องชิดล่างสุดในจอคำร้อง + ปุ่มออกมุมขวาล่างขอบในจอคำร้อง */
+html:fullscreen .tv-frame #lyricBox,.tv-frame.tk-fake-fs #lyricBox{justify-content:flex-end!important;padding-bottom:10px!important}
+html:fullscreen .tv-frame .tv-fs,.tv-frame.tk-fake-fs .tv-fs{top:auto!important;bottom:40px!important;right:20px!important;z-index:6!important}
+/* ปุ่มเมนูสูงเต็มพื้นที่ seek+ปุ่มเครื่องเล่นเดิม กดแล้วจอไม่โดด ตัวหนังสือขาวธีมแถบเครื่องเล่น */
+#tkMenuBar{height:89px;padding:0!important;gap:5px}
+.tk-mbtn{height:100%!important;color:#fff!important;background:linear-gradient(180deg,#6d7177,#3c3f44 42%,#24262a 55%,#34373c)!important;text-shadow:0 -1px 1px #000!important;font-family:inherit!important}
+.tk-mbtn small{color:rgba(255,255,255,.75)!important}
+.tk-mbtn.on{color:#fff!important}
+#tkMenuClose{color:#fff!important}
+/* ธีมเดียวกัน: สแกนไฟล์ / แจ้งเตือน / ขอเข้าถึงไฟล์ = ธีมเครื่องเล่น */
+#allFilesModal,#notifModal,#__scanChoose{background:rgba(0,0,0,.82)!important}
+#__scanOverlay{background:rgba(0,0,0,.88)!important}
+#allFilesModal .af-card,#notifModal .af-card,#__scanChoose>div{background:linear-gradient(180deg,#4a4d52,#2b2d31 12%,#17181b 55%,#232529)!important;border:1px solid #0a0a0b!important;border-radius:6px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 0 #08090a,0 18px 42px rgba(0,0,0,.6)!important;color:#c8e6c9!important}
+.af-title{color:#ffd27a!important;letter-spacing:.5px}
+.af-desc{color:#c8e6c9!important}
+.af-desc b{color:#00e676!important}
+#afStatus,#nfStatus{color:#ffd27a!important}
+#__scanChoose>div>div:first-child{color:#ffd27a!important}
+#__scanOverlay>div:first-child{color:#ffd27a!important}
+#__sc{color:#00e676!important;font-family:"Courier New",monospace;text-shadow:0 0 5px rgba(60,255,140,.6)}
+#__sp{color:#9fb8a8!important;font-family:"Courier New",monospace}
+.af-actions button,#__scanChoose button,#__scanOverlay button,#bgTaskBar button{border-radius:3px!important;border:1px solid #0a0a0b!important;background:linear-gradient(180deg,#6d7177,#3c3f44 42%,#24262a 55%,#34373c)!important;color:#00e676!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 0 #08090a!important;font-family:"Courier New",monospace;font-weight:800!important}
+.af-actions .btn-gold,#__scOn,#__bg{color:#ffd27a!important}
+#__scCancel,#__sx{color:#ff8a8a!important}
+#bgTaskBar{background:linear-gradient(180deg,#4a4d52,#2b2d31 12%,#17181b 55%,#232529)!important;border:1px solid #0a0a0b!important;border-radius:6px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 0 #08090a!important;color:#00e676!important;font-family:"Courier New",monospace}
+#statusToast{background:#000!important;border:1px solid rgba(90,255,150,.35)!important;border-radius:3px!important;color:#00e676!important;font-family:"Courier New",monospace;box-shadow:inset 0 2px 8px #000}
+</style>
+</head><body>
+<div id="upd" style="display:none;position:fixed;top:0;left:0;right:0;background:#ff4444;color:#fff;padding:12px;text-align:center;z-index:99999;font-size:14px;">
+  🎵 มีเวอร์ชันใหม่ <b id="nv"></b>! 
+  <button onclick="goUpd()" style="margin-left:8px;padding:4px 12px;background:#fff;color:#ff4444;border:none;border-radius:4px;font-weight:bold;">อัพเดท</button>
+  <button onclick="document.getElementById('upd').style.display='none'" style="margin-left:4px;padding:4px 8px;background:transparent;color:#fff;border:1px solid #fff;border-radius:4px;">✕</button>
+</div>
+<script>
+const VER_URL='https://raw.githubusercontent.com/komsun28/karaoke-final-/main/version.json';
+const KEY='tk_ver';
+async function chk(){
+  try{
+    const d=await (await fetch(VER_URL+'?t='+Date.now())).json();
+    const cur=localStorage.getItem(KEY)||'1.0.0';
+    if(d.version!==cur){
+      document.getElementById('nv').textContent='v'+d.version;
+      document.getElementById('upd').style.display='block';
+      if('Notification' in window && Notification.permission==='granted'){
+        new Notification('🎵 TkaraOK มีเวอร์ชันใหม่!',{body:'กดเพื่ออัพเดทเป็น v'+d.version});
+      }
+    }
+  }catch(e){}
+}
+function goUpd(){window.location.href='https://github.com/komsun28/karaoke-final-/releases/latest';}
+if('Notification' in window && Notification.permission==='default') Notification.requestPermission();
+chk(); setInterval(chk,5*60*1000);
+</script>
 
 <div id="allFilesModal" role="dialog" aria-modal="true" aria-labelledby="afTitle">
   <div class="af-card">
@@ -938,15 +990,20 @@ function toggleMenu(open){
 }
 function toggleLog(){const el=$('log');el.style.display=getComputedStyle(el).display==='none'?'block':'none';}
 function fullscreen(){
- try{
-  if(document.fullscreenElement){document.exitFullscreen&&document.exitFullscreen().then(()=>{try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock();}catch(e){}}).catch(()=>{});}
-  else{const d=document.documentElement;if(d.requestFullscreen) d.requestFullscreen().then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');}catch(e){}}).catch(()=>log('อุปกรณ์นี้ไม่รองรับโหมดเต็มจอใน WebView')); else log('อุปกรณ์นี้ไม่รองรับโหมดเต็มจอ');}
- }catch(e){}
+  if(typeof window.toggleTvFullscreen==='function'){
+    window.toggleTvFullscreen();
+    return;
+  }
+  const f=document.querySelector('.tv-frame')||document.documentElement;
+  const on=!document.documentElement.classList.toggle('tk-fake-fs');
+  f.classList.toggle('tk-fake-fs',!on);
 }
 document.addEventListener('fullscreenchange',()=>{
- const b=$('fsBtn');
- if(b) b.textContent=document.fullscreenElement?'🗗':'⛶';
+  const b=$('fsBtn');
+  const active=!!(document.fullscreenElement||document.documentElement.classList.contains('tk-fake-fs'));
+  if(b)b.textContent=active?'⛶':'⛶';
 });
+
 
 // ---------- โหมดเมดเล่ย์ & โหมดรถแห่ & รัวกลอง 2 ห้องดนตรี ----------
 let medleyMode = false;
@@ -3877,7 +3934,7 @@ function showScanOverlay(onCancel,title,kind){
     else log('ℹ️ ยังไม่ได้รับอนุญาตการแจ้งเตือน — เปิดได้ที่ ตั้งค่า > แอป > TkaraOK > การแจ้งเตือน');
   }).catch(()=>{});
 
-  const ov=document.createElement('div');
+  const ov=document.createElement('div'); ov.id='__scanOverlay';
   ov.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;padding:24px;text-align:center';
   ov.innerHTML='<div style="font-size:18px;font-weight:800;color:#ffd700;margin-bottom:14px">'+(title||'🔍 กำลังสแกนเพลง...')+'</div>'
     +'<div id="__sc" style="font-size:16px;font-weight:700;margin-bottom:6px">เริ่มสแกน...</div>'
@@ -4956,6 +5013,10 @@ function openSec(m,btn){
 window.toggleMenu=function(open){
  build();
  var next=(typeof open==='boolean')?open:!document.body.classList.contains('tk-menu');
+ if(next&&!document.body.classList.contains('tk-menu')){
+   var _sk=document.querySelector('.controls .seek-row'),_br=document.querySelector('.controls .btn-row'),_bar=el('tkMenuBar');
+   if(_sk&&_br&&_bar)_bar.style.height=(_sk.offsetHeight+parseFloat(getComputedStyle(_sk).marginBottom||0)+_br.offsetHeight)+'px';
+ }
  document.body.classList.toggle('tk-menu',next);
  if(!next){var p=el('tkMenuPanel');if(p)p.classList.remove('show');
    document.querySelectorAll('.tk-mbtn').forEach(function(b){b.classList.remove('on');});}
@@ -4964,33 +5025,154 @@ window.toggleMenu=function(open){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
 })();
 </script>
-<!-- ===== /MENU 7 ปุ่ม ===== -->
 <script>
-/* เต็มจอแนวนอนเมื่อผู้ใช้กดเล่น (Android ต้องมีการแตะจอก่อนจึงยอมเข้าเต็มจอ) */
 (function(){
-  function lockLand(){
-    try{var P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.ScreenOrientation;
-      if(P&&P.lock){P.lock({orientation:'landscape'}).catch(function(){});return;}
-      if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){});
-    }catch(e){}
+  'use strict';
+  var fakeFs = false;
+
+  function getTvFrame(){ return document.querySelector('.tv-frame'); }
+  function hasNativeFs(){
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
   }
-  document.addEventListener('click',function(e){
-    if(!e.target.closest||!e.target.closest('#playBtn,.wa-row'))return;
-    if(e.target.closest('#playBtn')&&typeof playing!=='undefined'&&playing)return; /* กดหยุดชั่วคราว ไม่ต้องเข้าเต็มจอ */
-    var d=document.documentElement;
-    if(document.fullscreenElement||!d.requestFullscreen){lockLand();return;}
-    d.requestFullscreen().then(lockLand).catch(lockLand);
-  },true);
-  lockLand();
+  function isTvFs(){
+    var f = getTvFrame();
+    var el = document.fullscreenElement || document.webkitFullscreenElement || null;
+    return !!(fakeFs || (f && el === f));
+  }
+  function lockLand(){
+    try{
+      var P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.ScreenOrientation;
+      if(P && typeof P.lock === 'function'){
+        var r = P.lock({ orientation: 'landscape' });
+        if(r && r.catch) r.catch(function(){});
+        return;
+      }
+      if(screen.orientation && typeof screen.orientation.lock === 'function'){
+        var r2 = screen.orientation.lock('landscape');
+        if(r2 && r2.catch) r2.catch(function(){});
+      }
+    }catch(_){}
+  }
+  function unlockOrient(){
+    try{
+      var P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.ScreenOrientation;
+      if(P && typeof P.unlock === 'function'){
+        var r = P.unlock();
+        if(r && r.catch) r.catch(function(){});
+        return;
+      }
+      if(screen.orientation && typeof screen.orientation.unlock === 'function'){
+        screen.orientation.unlock();
+      }
+    }catch(_){}
+  }
+  function setFakeFs(on){
+    var f = getTvFrame();
+    fakeFs = !!on;
+    document.documentElement.classList.toggle('tk-fake-fs', fakeFs);
+    if(f) f.classList.toggle('tk-fake-fs', fakeFs);
+    if(fakeFs) lockLand();
+    else unlockOrient();
+  }
+  function enterTvFs(){
+    var f = getTvFrame();
+    if(!f) return Promise.resolve(false);
+    if(isTvFs()){ lockLand(); return Promise.resolve(true); }
+
+    var req = f.requestFullscreen || f.webkitRequestFullscreen;
+    if(typeof req !== 'function'){
+      setFakeFs(true);
+      return Promise.resolve(true);
+    }
+    try{
+      var p = req.call(f);
+      if(p && typeof p.then === 'function'){
+        return p.then(function(){
+          fakeFs = false;
+          lockLand();
+          return true;
+        }).catch(function(){
+          setFakeFs(true);
+          return true;
+        });
+      }
+      lockLand();
+      return Promise.resolve(true);
+    }catch(_){
+      setFakeFs(true);
+      return Promise.resolve(true);
+    }
+  }
+  function exitTvFs(){
+    if(hasNativeFs()){
+      var ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if(typeof ex === 'function'){
+        try{
+          var p = ex.call(document);
+          if(p && p.catch) p.catch(function(){});
+        }catch(_){}
+      }
+    }
+    setFakeFs(false);
+  }
+
+  window.toggleTvFullscreen = function(force){
+    var want = (typeof force === 'boolean') ? force : !isTvFs();
+    if(want) return enterTvFs();
+    exitTvFs();
+    return Promise.resolve(false);
+  };
+
+  function onFsChange(){
+    if(hasNativeFs()){
+      fakeFs = false;
+      lockLand();
+    }else if(!fakeFs){
+      unlockOrient();
+    }
+  }
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
+
+  document.addEventListener('click', function(e){
+    if(!e.target || !e.target.closest) return;
+    if(e.target.closest('#fsBtn')){
+      e.preventDefault();
+      e.stopPropagation();
+      window.toggleTvFullscreen();
+      return;
+    }
+    if(e.target.closest('#playBtn,.wa-row,.song-info,[onclick*="playSong("],[onclick*="playQueueAt("]')){
+      if(e.target.closest('#playBtn') && typeof playing !== 'undefined' && playing) return;
+      enterTvFs();
+    }
+  }, true);
 })();
 </script>
 <style>
-/* เต็มจอ = เฉพาะจอคำร้อง */
-html:fullscreen .tv-frame{position:fixed!important;inset:0;z-index:80;width:100vw;height:100dvh;padding:0!important;border:0}
-html:fullscreen .tv-frame>*:not(#lyricBox):not(#fsBtn){display:none!important}
-html:fullscreen .tv-frame #lyricBox{width:100%;height:100%;border:0;border-radius:0}
-html:fullscreen .tv-fs{opacity:.45}
+.tk-fake-fs .controls,
+.tk-fake-fs .wa-playlist,
+.tk-fake-fs .drawer,
+.tk-fake-fs .backdrop{display:none!important}
+.tv-frame.tk-fake-fs{
+  position:fixed!important;
+  top:50%!important;left:50%!important;
+  width:100dvh!important;height:100vw!important;
+  transform:translate(-50%,-50%) rotate(90deg)!important;
+  transform-origin:center center!important;
+  z-index:99990!important;
+  margin:0!important;border:0!important;border-radius:0!important;
+  padding:14px 14px 34px!important;
+  background:#000!important
+}
+
+.tv-frame.tk-fake-fs .fs-box{display:block}
+.tv-frame.tk-fake-fs .tv-fs{top:6px;right:8px}
+.tv-frame.tk-fake-fs #lyricBox .line{font-size:clamp(26px,6dvh,54px)}
+.tv-frame.tk-fake-fs #lyricBox .line.next{font-size:clamp(22px,5dvh,46px)}
 </style>
+
+
 <script>
 (function(){
   var sec=document.getElementById('secSystem');if(!sec)return;
@@ -5000,6 +5182,43 @@ html:fullscreen .tv-fs{opacity:.45}
   (sec.querySelector('.sec-panel')||sec).prepend(b);
 })();
 </script>
-</body></html>
-
-<plaintext hidden style="display:none">
+<script>
+(function(){
+  var sec=document.getElementById('secSystem');
+  if(!sec)return;
+  var host=sec.querySelector('.sec-panel')||sec;
+  if(!document.getElementById('tkCheckUpdate')){
+    var b=document.createElement('button');
+    b.type='button';
+    b.id='tkCheckUpdate';
+    b.className='btn-dark';
+    b.textContent='เช็คอัพเดท (v'+(window.TK_APP_VERSION||'1.03')+')';
+    b.style.cssText='width:100%;padding:12px;margin-bottom:8px';
+    b.onclick=function(){
+      if(typeof showStatus==='function')showStatus('กำลังเช็คอัพเดท...');
+      else if(typeof log==='function')log('กำลังเช็คอัพเดท...');
+      if(typeof window.checkForUpdate==='function')window.checkForUpdate(true);
+    };
+    host.prepend(b);
+  }
+  if(!document.getElementById('tkClearUpdate')){
+    var c=document.createElement('button');
+    c.type='button';
+    c.id='tkClearUpdate';
+    c.className='btn-dark';
+    c.textContent='ล้างแคชอัพเดท (กลับไปใช้ไฟล์เดิม)';
+    c.style.cssText='width:100%;padding:10px;margin-bottom:8px;opacity:.9';
+    c.onclick=function(){
+      try{
+        localStorage.removeItem('tk_update_html');
+        localStorage.removeItem('tk_update_version');
+        sessionStorage.removeItem('tk_update_applied');
+      }catch(_){}
+      location.reload();
+    };
+    var chk=document.getElementById('tkCheckUpdate');
+    if(chk&&chk.nextSibling)host.insertBefore(c,chk.nextSibling);
+    else host.prepend(c);
+  }
+})();
+</script>
