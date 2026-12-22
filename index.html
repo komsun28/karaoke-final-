@@ -411,31 +411,75 @@ html:fullscreen .tv-frame .tv-fs,.tv-frame.tk-fake-fs .tv-fs{top:auto!important;
 #bgTaskBar{background:linear-gradient(180deg,#4a4d52,#2b2d31 12%,#17181b 55%,#232529)!important;border:1px solid #0a0a0b!important;border-radius:6px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 0 #08090a!important;color:#00e676!important;font-family:"Courier New",monospace}
 #statusToast{background:#000!important;border:1px solid rgba(90,255,150,.35)!important;border-radius:3px!important;color:#00e676!important;font-family:"Courier New",monospace;box-shadow:inset 0 2px 8px #000}
 </style>
-</head><body>
-<script>
+</head><body><script>
 (function(){
-  if(window.__tkUpd) return;
-  window.__tkUpd=1;
-  var V='https://raw.githubusercontent.com/komsun28/karaoke-final-/main/version.json';
-  var K='tk_ver';
-  async function c(){
-    try{
-      var r=await fetch(V+'?t='+Date.now());
-      if(!r.ok) return;
-      var d=await r.json();
-      var cur=localStorage.getItem(K)||'1.0.0';
-      if(d.version && d.version!==cur){
-        var b=document.createElement('div');
-        b.id='tkUpd';
-        b.style.cssText='position:fixed;top:0;left:0;right:0;background:#c00;color:#fff;padding:10px;z-index:999999;text-align:center;font:600 13px system-ui;box-shadow:0 2px 8px rgba(0,0,0,.4)';
-        b.innerHTML='🎵 มีเวอร์ชันใหม่ <b>v'+d.version+'</b>! <button onclick="window.location.href=\'https://github.com/komsun28/karaoke-final-/releases/latest\'" style="margin:0 6px;padding:4px 12px;background:#fff;color:#c00;border:0;border-radius:4px;font-weight:700">อัพเดท</button><button onclick="document.getElementById(\'tkUpd\').style.display=\'none\'" style="padding:4px 8px;background:transparent;color:#fff;border:1px solid #fff;border-radius:4px">✕</button>';
-        document.body.appendChild(b);
-        localStorage.setItem(K,d.version);
-      }
-    }catch(e){}
+  if(window.__tkFs) return; window.__tkFs=1;
+  var SO=null, isLand=false, busy=false, tries=0;
+
+  // รอ Capacitor bridge พร้อม (poll ไม่เกิน 5 วินาที)
+  function waitCap(){
+    if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.ScreenOrientation){
+      SO = window.Capacitor.Plugins.ScreenOrientation;
+      console.log('✅ Capacitor SO plugin ready');
+      return;
+    }
+    if(tries++ < 25) setTimeout(waitCap, 200);
   }
-  c();
-  setInterval(c,300000);
+  waitCap();
+
+  async function enter(){
+    if(busy) return; busy=true;
+    try{
+      var el=document.documentElement;
+      if(el.requestFullscreen){ try{ await el.requestFullscreen(); }catch(e){} }
+      // 1) ลอง Web API ก่อน (ทำงานใน Android WebView เมื่อ fullscreen)
+      if(screen.orientation && screen.orientation.lock){
+        try{ await screen.orientation.lock('landscape'); }catch(e){ console.log('web lock fail',e); }
+      }
+      if(screen.orientation && screen.orientation.lock){
+  try{ await screen.orientation.lock('landscape'); }catch(e){}
+}(SO && !isLand){
+        try{ await SO.lock({orientation:'landscape'}); }catch(e){}
+      }
+      isLand=true;
+    }finally{ busy=false; }
+  }
+
+  async function exit(){
+    if(busy) return; busy=true;
+    try{
+      if(document.fullscreenElement){ try{ await document.exitFullscreen(); }catch(e){} }
+      if(screen.orientation && screen.orientation.unlock){
+        try{ screen.orientation.unlock(); }catch(e){}
+      }
+      if(SO){ try{ await SO.unlock(); }catch(e){} }
+      isLand=false;
+    }finally{ busy=false; }
+  }
+
+  function hook(){
+    var btns=[].slice.call(document.querySelectorAll('button,span,div,i'));
+    var btn=btns.find(function(b){ return b.textContent.trim()==='⛶' || b.innerText.indexOf('⛶')>=0; });
+    if(!btn){ setTimeout(hook,600); return; }
+    var clone=btn.cloneNode(true);
+    btn.parentNode.replaceChild(clone,btn);
+    clone.addEventListener('click',function(e){
+      e.preventDefault(); e.stopPropagation();
+      isLand ? exit() : enter();
+    },true);
+    console.log('✅ ⛶ hooked (APK-ready)');
+  }
+
+  document.addEventListener('fullscreenchange',function(){
+    if(!document.fullscreenElement && isLand){
+      if(screen.orientation && screen.orientation.unlock){ try{ screen.orientation.unlock(); }catch(e){} }
+      if(SO){ try{ SO.unlock(); }catch(e){} }
+      isLand=false;
+    }
+  });
+
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',hook);
+  else hook();
 })();
 </script>
 <script>
@@ -454,7 +498,7 @@ html:fullscreen .tv-frame .tv-fs,.tv-frame.tk-fake-fs .tv-fs{top:auto!important;
         var b=document.createElement('div');
         b.id='tkUpd';
         b.style.cssText='position:fixed;top:0;left:0;right:0;background:#c00;color:#fff;padding:10px;z-index:999999;text-align:center;font:600 13px system-ui;box-shadow:0 2px 8px rgba(0,0,0,.4)';
-        b.innerHTML='🎵 มีเวอร์ชันใหม่ <b>v'+d.version+'</b>! <button onclick="window.location.href=\'https://github.com/komsun28/karaoke-final-/releases/latest\'" style="margin:0 6px;padding:4px 12px;background:#fff;color:#c00;border:0;border-radius:4px;font-weight:700">อัพเดท</button><button onclick="document.getElementById(\'tkUpd\').style.display=\'none\'" style="padding:4px 8px;background:transparent;color:#fff;border:1px solid #fff;border-radius:4px">✕</button>';
+        b.innerHTML='🎵 มีเวอร์ชันใหม่ <b>v'+d.version+'</b>! <button onclick="window.location.href='https://github.com/komsun28/karaoke-final-/releases/latest/download/app-debug.apk'\'" style="margin:0 6px;padding:4px 12px;background:#fff;color:#c00;border:0;border-radius:4px;font-weight:700">อัพเดท</button><button onclick="document.getElementById(\'tkUpd\').style.display=\'none\'" style="padding:4px 8px;background:transparent;color:#fff;border:1px solid #fff;border-radius:4px">✕</button>';
         document.body.appendChild(b);
         localStorage.setItem(K,d.version);
       }
@@ -464,6 +508,7 @@ html:fullscreen .tv-frame .tv-fs,.tv-frame.tk-fake-fs .tv-fs{top:auto!important;
   setInterval(c,300000);
 })();
 </script>
+
 
 <div id="allFilesModal" role="dialog" aria-modal="true" aria-labelledby="afTitle">
   <div class="af-card">
