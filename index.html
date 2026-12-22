@@ -5125,3 +5125,135 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style>/* ปุ่มออกจากเต็มจอต้องกดได้เสมอ */.tv-frame .tv-fs{pointer-events:auto!important;z-index:99999!important}</style>
 
 <style>/* CH VOL เลื่อนข้างได้จนช่องสุดท้าย */#qp_mel .qscroll{overflow-x:auto!important;overflow-y:hidden!important;touch-action:pan-x!important;overscroll-behavior-x:contain;scroll-padding-right:8px}#melPickBox{justify-content:start!important;width:max-content!important;min-width:100%!important;padding:0 8px 0 2px!important;box-sizing:border-box!important}</style>
+    <!-- โค้ดระบบเดิมของ TkaraOK -->
+
+    <!-- ระบบอัปเดตอัตโนมัติ -->
+    <script>
+      
+<script>
+/* ==================================
+   TKARAOK AUTO UPDATE SYSTEM
+   Google Drive HTML Update
+================================== */
+
+const TK_UPDATE = {
+  currentVersion: "1.0.0",
+
+  versionFileId: "ใส่_FILE_ID_VERSION_JSON",
+
+  apiKey: "ใส่_GOOGLE_DRIVE_API_KEY",
+
+  checkInterval: 6 * 60 * 60 * 1000,
+
+  storageKey: "tkaraok_update_html",
+  versionKey: "tkaraok_update_version"
+};
+
+// อ่านไฟล์จาก Google Drive
+async function tkDriveDownload(fileId) {
+  const url =
+    "https://www.googleapis.com/drive/v3/files/" +
+    fileId +
+    "?alt=media&key=" +
+    encodeURIComponent(TK_UPDATE.apiKey);
+
+  const response = await fetch(url, {
+    cache: "no-store"
+  });
+
+  if (!response.ok) {
+    throw new Error("ดาวน์โหลดไฟล์ไม่สำเร็จ");
+  }
+
+  return await response.text();
+}
+
+// ตรวจสอบเวอร์ชัน
+async function tkCheckUpdate() {
+  try {
+    const jsonText = await tkDriveDownload(
+      TK_UPDATE.versionFileId
+    );
+
+    const info = JSON.parse(jsonText);
+
+    const savedVersion =
+      localStorage.getItem(TK_UPDATE.versionKey) ||
+      TK_UPDATE.currentVersion;
+
+    if (info.version === savedVersion) {
+      console.log("TkaraOK เป็นเวอร์ชันล่าสุด");
+      return;
+    }
+
+    if (!info.fileId) {
+      throw new Error("ไม่พบ File ID");
+    }
+
+    const html = await tkDriveDownload(info.fileId);
+
+    if (
+      !html ||
+      !/<html[\s>]/i.test(html) ||
+      !/<\/html>/i.test(html)
+    ) {
+      throw new Error("ไฟล์ HTML ไม่ถูกต้อง");
+    }
+
+    // สำรองไฟล์ใหม่ในเครื่องก่อนสลับใช้งาน
+    localStorage.setItem(
+      TK_UPDATE.storageKey,
+      html
+    );
+
+    localStorage.setItem(
+      TK_UPDATE.versionKey,
+      info.version
+    );
+
+    alert(
+      "TkaraOK อัปเดตเป็นเวอร์ชัน " +
+      info.version +
+      " เรียบร้อยแล้ว"
+    );
+
+    location.reload();
+
+  } catch (error) {
+    console.error("TkaraOK Update Error:", error);
+  }
+}
+
+// โหลด HTML ที่อัปเดตแล้ว
+function tkLoadUpdatedHTML() {
+  const html = localStorage.getItem(
+    TK_UPDATE.storageKey
+  );
+
+  if (!html) return false;
+
+  // ป้องกันการโหลดซ้ำ
+  if (window.__TK_UPDATE_LOADING__) return false;
+
+  window.__TK_UPDATE_LOADING__ = true;
+
+  document.open();
+  document.write(html);
+  document.close();
+
+  return true;
+}
+
+// เริ่มต้นระบบ
+document.addEventListener("DOMContentLoaded", () => {
+
+  // ตรวจสอบอัปเดต
+  tkCheckUpdate();
+
+});
+</script>
+
+    </script>
+
+</body>
+</html>
