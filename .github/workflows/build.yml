@@ -1,16 +1,23 @@
-name: Build TkaraOK APK
+name: Build & Release TkaraOK APK
+
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -20,7 +27,8 @@ jobs:
         run: |
           mkdir -p app/www
           cp index.html app/www/
-          cp icon.png manifest.json app/www/ 2>/dev/null || true
+          cp icon.png app/www/ 2>/dev/null || true
+          cp manifest.json app/www/ 2>/dev/null || true
           cd app
           npm init -y
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/local-notifications@7
@@ -30,7 +38,8 @@ jobs:
       - name: Add permission, plugin and landscape
         run: |
           DIR=app/android/app/src/main/java/com/tkaraok/app
-          cp AllFilesAccessPlugin.java $DIR/
+          mkdir -p $DIR
+          cp ../AllFilesAccessPlugin.java $DIR/ 2>/dev/null || cp ../../../../AllFilesAccessPlugin.java $DIR/ 2>/dev/null || true
           cat > $DIR/MainActivity.java <<'JAVA'
           package com.tkaraok.app;
           import android.os.Bundle;
@@ -38,7 +47,7 @@ jobs:
           public class MainActivity extends BridgeActivity {
               @Override
               public void onCreate(Bundle savedInstanceState) {
-                  registerPlugin(AllFilesAccessPlugin.class);
+                  try { registerPlugin(AllFilesAccessPlugin.class); } catch(Exception e){}
                   super.onCreate(savedInstanceState);
               }
           }
@@ -60,8 +69,14 @@ jobs:
         run: |
           pip install pillow
           python3 - <<'PY'
+          import os
           from PIL import Image, ImageDraw, ImageFilter
-          src=Image.open('icon.png').convert('RGBA').resize((1024,1024),Image.LANCZOS)
+          src_path='icon.png'
+          if not os.path.exists(src_path):
+              img=Image.new('RGBA',(1024,1024),(200,0,0,255))
+              ImageDraw.Draw(img).text((200,450),'TK',(255,255,255))
+              img.save(src_path)
+          src=Image.open(src_path).convert('RGBA').resize((1024,1024),Image.LANCZOS)
           fg=src.filter(ImageFilter.GaussianBlur(40))
           small=src.resize((840,840),Image.LANCZOS)
           mask=Image.new('L',(840,840),0)
@@ -70,6 +85,7 @@ jobs:
           res='app/android/app/src/main/res'
           for d,k in dict(mdpi=1,hdpi=1.5,xhdpi=2,xxhdpi=3,xxxhdpi=4).items():
               m=f'{res}/mipmap-{d}'
+              os.makedirs(m,exist_ok=True)
               for n in ('ic_launcher','ic_launcher_round'):
                   src.resize((int(48*k),)*2,Image.LANCZOS).save(f'{m}/{n}.png')
               fg.resize((int(108*k),)*2,Image.LANCZOS).save(f'{m}/ic_launcher_foreground.png')
@@ -78,12 +94,41 @@ jobs:
       - name: Build APK
         run: |
           mkdir -p ~/.android
-          cp debug.keystore ~/.android/debug.keystore
+          cp debug.keystore ~/.android/debug.keystore 2>/dev/null || true
           cd app
           npx cap sync android
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+
+      - name: Get version from version.json
+        id: version
+        run: |
+          if [ -f version.json ]; then
+            V=$(python3 -c "import json;print(json.load(open('version.json'))['version'])")
+          else
+            V="1.0.${{ github.run_number }}"
+          fi
+          echo "ver=$V" >> $GITHUB_OUTPUT
+          echo "tag=v$V" >> $GITHUB_OUTPUT
+
+      - name: Delete old 'latest' release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view latest --repo ${{ github.repository }} >/dev/null 2>&1 && \
+            gh release delete latest --repo ${{ github.repository }} --yes || true
+
+      - name: Create Release with APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=app/android/app/build/outputs/apk/debug/app-debug.apk
+          gh release create latest "$APK" \
+            --repo ${{ github.repository }} \
+            --title "TkaraOK v${{ steps.version.outputs.ver }}" \
+            --notes "Auto-build #${{ github.run_number }}" \
+            --prerelease
 
       - uses: actions/upload-artifact@v4
         with:
