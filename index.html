@@ -411,7 +411,7 @@ html:fullscreen .tv-frame .tv-fs,.tv-frame.tk-fake-fs .tv-fs{top:auto!important;
 #bgTaskBar{background:linear-gradient(180deg,#4a4d52,#2b2d31 12%,#17181b 55%,#232529)!important;border:1px solid #0a0a0b!important;border-radius:6px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 0 #08090a!important;color:#00e676!important;font-family:"Courier New",monospace}
 #statusToast{background:#000!important;border:1px solid rgba(90,255,150,.35)!important;border-radius:3px!important;color:#00e676!important;font-family:"Courier New",monospace;box-shadow:inset 0 2px 8px #000}
 </style>
-</head><body><script>
+</head><body><script type="text/plain">
 (function(){
   if(window.__tkFs) return; window.__tkFs=1;
   var SO=null, isLand=false, busy=false, tries=0;
@@ -452,7 +452,7 @@ html:fullscreen .tv-frame .tv-fs,.tv-frame.tk-fake-fs .tv-fs{top:auto!important;
       if(screen.orientation && screen.orientation.unlock){
         try{ screen.orientation.unlock(); }catch(e){}
       }
-      if(SO){ try{ await SO.unlock(); }catch(e){} }
+      if(SO){ try{ await SO.lock({orientation:'portrait'}); }catch(e){} }
       isLand=false;
     }finally{ busy=false; }
   }
@@ -473,7 +473,7 @@ html:fullscreen .tv-frame .tv-fs,.tv-frame.tk-fake-fs .tv-fs{top:auto!important;
   document.addEventListener('fullscreenchange',function(){
     if(!document.fullscreenElement && isLand){
       if(screen.orientation && screen.orientation.unlock){ try{ screen.orientation.unlock(); }catch(e){} }
-      if(SO){ try{ SO.unlock(); }catch(e){} }
+      if(SO){ try{ SO.lock({orientation:'portrait'}); }catch(e){} }
       isLand=false;
     }
   });
@@ -498,7 +498,7 @@ html:fullscreen .tv-frame .tv-fs,.tv-frame.tk-fake-fs .tv-fs{top:auto!important;
         var b=document.createElement('div');
         b.id='tkUpd';
         b.style.cssText='position:fixed;top:0;left:0;right:0;background:#c00;color:#fff;padding:10px;z-index:999999;text-align:center;font:600 13px system-ui;box-shadow:0 2px 8px rgba(0,0,0,.4)';
-        b.innerHTML='🎵 มีเวอร์ชันใหม่ <b>v'+d.version+'</b>! <button onclick="window.location.href='https://github.com/komsun28/karaoke-final-/releases/latest/download/app-debug.apk'\'" style="margin:0 6px;padding:4px 12px;background:#fff;color:#c00;border:0;border-radius:4px;font-weight:700">อัพเดท</button><button onclick="document.getElementById(\'tkUpd\').style.display=\'none\'" style="padding:4px 8px;background:transparent;color:#fff;border:1px solid #fff;border-radius:4px">✕</button>';
+        b.innerHTML='🎵 มีเวอร์ชันใหม่ <b>v'+d.version+'</b>! <button onclick="window.location.href=\'https://github.com/komsun28/karaoke-final-/releases/latest/download/app-debug.apk\'" style="margin:0 6px;padding:4px 12px;background:#fff;color:#c00;border:0;border-radius:4px;font-weight:700">อัพเดท</button><button onclick="document.getElementById(\'tkUpd\').style.display=\'none\'" style="padding:4px 8px;background:transparent;color:#fff;border:1px solid #fff;border-radius:4px">✕</button>';
         document.body.appendChild(b);
         localStorage.setItem(K,d.version);
       }
@@ -4983,7 +4983,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     var el = document.fullscreenElement || document.webkitFullscreenElement || null;
     return !!(fakeFs || el);
   }
+  function bar(show){
+    var B=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.StatusBar;
+    if(B) B[show?'show':'hide']().catch(function(){});
+  }
   function lockLand(){
+    bar(false);
     try{
       var P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.ScreenOrientation;
       if(P && typeof P.lock === 'function'){
@@ -4998,10 +5003,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     }catch(_){}
   }
   function unlockOrient(){
+    bar(true);
     try{
       var P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.ScreenOrientation;
       if(P && typeof P.unlock === 'function'){
-        var r = P.unlock();
+        var r = P.lock({ orientation: 'portrait' });
         if(r && r.catch) r.catch(function(){});
         return;
       }
@@ -5023,7 +5029,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(!f) return Promise.resolve(false);
     if(isTvFs()){ lockLand(); return Promise.resolve(true); }
 
-    var req = f.requestFullscreen || f.webkitRequestFullscreen;
+    var req = null; // ใช้เต็มจอในหน้าเว็บเสมอ
     if(typeof req !== 'function'){
       setFakeFs(true);
       return Promise.resolve(true);
@@ -5098,6 +5104,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .tk-fake-fs .wa-playlist,
 .tk-fake-fs .drawer,
 .tk-fake-fs .backdrop{display:none!important}
+@media (orientation:portrait){
 .tv-frame.tk-fake-fs{
   position:fixed!important;
   top:50%!important;left:50%!important;
@@ -5108,6 +5115,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   margin:0!important;border:0!important;border-radius:0!important;
   padding:14px 14px 34px!important;
   background:#000!important
+}
 }
 
 .tv-frame.tk-fake-fs .fs-box{display:block}
@@ -5128,7 +5136,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     <!-- โค้ดระบบเดิมของ TkaraOK -->
 
     <!-- ระบบอัปเดตอัตโนมัติ -->
-    <script>
+    <script type="text/plain">
       
 <script>
 /* ==================================
@@ -5137,7 +5145,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 ================================== */
 
 const TK_UPDATE = {
-  currentVersion: "1.0.0",
+  currentVersion: "1.0.1",
 
   versionFileId: "1qdlTsaHrtGtBlc5LCGR24fZPEIZm4RU0",
 
@@ -5255,5 +5263,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     </script>
 
+<style>/* ปุ่มออกจากเต็มจอ: ใหญ่ อยู่ในมุมขวาล่างของจอคำร้อง */
+html .tv-frame.tk-fake-fs #fsBtn{top:auto!important;left:auto!important;right:18px!important;bottom:38px!important;width:52px!important;height:52px!important;font-size:28px!important;border-radius:50%!important;background:rgba(0,0,0,.65)!important;color:#fff!important;border:2px solid #fff!important}
+.tv-frame.tk-fake-fs #lyricBox{padding-left:60px!important;padding-right:60px!important}
+</style>
 </body>
 </html>
