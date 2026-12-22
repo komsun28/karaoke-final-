@@ -1,5 +1,5 @@
 {
   "version": "1.0.0",
-  "apk_url": "https://github.com/komsun28/karaoke-final-/releases/latest/download/app-debug.apk",
-  "changelog": "v1.0.5 - เพิ่มระบบแจ้งเตือนอัพเดทอัตโนมัติ"
+  "description": "ปรับปรุงระบบเล่นเพลงและแก้ไขเนื้อร้อง",
+  "fileId": "1ZT8vVAArJxYrl9hUG2zwJsB5khrW0VHw"
 }
