@@ -2,18 +2,6 @@
 <html lang="th"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>TkaraOK</title>
-<!-- TkaraOK Auto Update : boot cached HTML (additive only) -->
-<script>
-(function(){try{
-  if(window.__tkBooted)return;
-  var v=localStorage.getItem('tk_update_version'),h=localStorage.getItem('tk_update_html');
-  if(v&&h&&h.length>10000&&h.indexOf('TkaraOK')>-1&&h.indexOf('__tkBooted')>-1){
-    window.__tkBooted=true;
-    document.write(h+'<plaintext hidden style="display:none">'); /* กลืนโค้ดเก่าที่เหลือ ไม่ให้รันซ้อน */
-  }
-}catch(e){}})();
-</script>
-
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
@@ -407,7 +395,7 @@ body.playing .tv-frame #lyricBox .line .done{color:var(--lyrRunPlay,#dc2626)}
 html:fullscreen .tv-frame #lyricBox,.tv-frame.tk-fake-fs #lyricBox{justify-content:flex-end!important;padding-bottom:10px!important}
 html:fullscreen .tv-frame .tv-fs,.tv-frame.tk-fake-fs .tv-fs{top:auto!important;bottom:40px!important;right:20px!important;z-index:6!important}
 /* ปุ่มเมนูสูงเต็มพื้นที่ seek+ปุ่มเครื่องเล่นเดิม กดแล้วจอไม่โดด ตัวหนังสือขาวธีมแถบเครื่องเล่น */
-#tkMenuBar{height:89px;padding:0!important;gap:5px}
+#tkMenuBar{height:56px;padding:0!important;gap:5px}
 .tk-mbtn{height:100%!important;color:#fff!important;background:linear-gradient(180deg,#6d7177,#3c3f44 42%,#24262a 55%,#34373c)!important;text-shadow:0 -1px 1px #000!important;font-family:inherit!important}
 .tk-mbtn small{color:rgba(255,255,255,.75)!important}
 .tk-mbtn.on{color:#fff!important}
@@ -4827,121 +4815,12 @@ window.addEventListener('unhandledrejection', function(ev){
 })();
 </script>
 
-<!-- ===== TkaraOK Auto Update (Google Drive) : เพิ่มอย่างเดียว ไม่แก้ของเดิม =====
-  วิธีใช้: อัพ version.json ขึ้น Google Drive (แชร์ Anyone with link)
-  แล้วเอา FILE_ID ของ version.json มาใส่ใน UPDATE_VERSION_FILE_ID ข้างล่าง บรรทัดเดียว
-  ใน version.json ใส่ version, notes, htmlFileId (ไฟล์ index.html ใหม่) และ/หรือ apkFileId
--->
-<script>
-(function(){
-'use strict';
-/* ===== แก้แค่ 3 บรรทัดนี้ ===== */
-var APP_VERSION='1.03';                 // เวอร์ชั่นของไฟล์นี้ ทุกครั้งที่ออกไฟล์ใหม่ให้เพิ่มเลขนี้
-var UPDATE_VERSION_FILE_ID='1qdlTsaHrtGtBlc5LCGR24fZPEIZm4RU0';
-var UPDATE_HTML_FILE_ID='10_vX3GvZeDsqsxay6-AQ1gXQMPjuuHqp';          // <-- ใส่ FILE_ID ของ version.json ใน Google Drive ตรงนี้
-var UPDATE_CHECK_HOURS=0;               // เช็คอัตโนมัติทุกกี่ชั่วโมง
-/* ============================== */
-var PROXY='https://aged-snowflake-3208.k47893756.workers.dev';
-function driveUrls(id){return [PROXY+'/download/'+encodeURIComponent(id),PROXY+'/file/'+encodeURIComponent(id),'https://drive.google.com/uc?export=download&id='+encodeURIComponent(id)];}
-/* ใน APK ใช้ CapacitorHttp ก่อน เพราะ WebView ติด CORS ของ Google Drive */
-function nativeGet(url){
-  return Capacitor.Plugins.CapacitorHttp.get({url:url,responseType:'text',connectTimeout:15000,readTimeout:60000}).then(function(r){
-    if(r.status<200||r.status>=300)throw new Error('HTTP '+r.status);
-    var d=typeof r.data==='string'?r.data:JSON.stringify(r.data);
-    return {text:function(){return Promise.resolve(d);}};});
-}
-function fetchFirst(urls,timeout){timeout=timeout||15000;
-  if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.CapacitorHttp){
-    var list=['https://drive.usercontent.google.com/download?export=download&confirm=t&id='+urls[0].split('/').pop()].concat(urls);
-    var next=function(i){return nativeGet(list[i]).then(function(r){return r.text().then(function(t){
-      if(/^\s*<!DOCTYPE html>[\s\S]{0,3000}(Google Drive|Sign[ -]in)/i.test(t))throw new Error('ไฟล์ Drive ยังไม่ได้แชร์');
-      return r;});}).catch(function(e){if(i+1<list.length)return next(i+1);throw e;});};
-    return next(0);
-  }
-  function go(i){if(i>=urls.length)return Promise.reject(new Error('download failed'));
-    var c=('AbortController' in window)?new AbortController():null;
-    var t=c?setTimeout(function(){c.abort();},timeout):null;
-    return fetch(urls[i],{cache:'no-store',signal:c?c.signal:undefined}).then(function(r){
-      if(t)clearTimeout(t); if(!r.ok)throw new Error('HTTP '+r.status); return r;
-    }).catch(function(e){if(t)clearTimeout(t);return go(i+1);});}
-  return go(0);}
-function cmpVer(a,b){var x=String(a||'0').split('.').map(Number),y=String(b||'0').split('.').map(Number);
-  for(var i=0;i<Math.max(x.length,y.length);i++){var d=(x[i]||0)-(y[i]||0);if(d)return d;}return 0;}
-function toast(m){try{if(typeof showStatus==='function')showStatus(m);else if(typeof log==='function')log(m);}catch(e){}}
-function closeBox(){var b=document.getElementById('tkUpdateBox');if(b)b.remove();}
-function showBox(info){
-  closeBox();
-  var box=document.createElement('div');box.id='tkUpdateBox';
-  box.style.cssText='position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px';
-  var notes=String(info.notes||'').replace(/[<>&]/g,'');
-  box.innerHTML='<div style="width:100%;max-width:420px;background:#14143a;border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:20px;color:#fff;font-family:system-ui,sans-serif">'
-    +'<div style="font-size:19px;font-weight:800;color:#ffd700">มีเวอร์ชั่นใหม่ '+String(info.version||'').replace(/[<>&]/g,'')+'</div>'
-    +'<div style="font-size:13px;opacity:.75;margin-top:4px">เวอร์ชั่นปัจจุบัน '+APP_VERSION+'</div>'
-    +(notes?'<div style="font-size:14px;line-height:1.6;margin-top:12px;white-space:pre-wrap">'+notes+'</div>':'')
-    +'<div id="tkUpdateMsg" style="font-size:13px;color:#fde047;margin-top:12px;min-height:18px"></div>'
-    +'<div style="display:flex;gap:10px;margin-top:14px">'
-    +(info.force?'':'<button id="tkUpdateLater" style="flex:1;padding:13px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-weight:700">ไว้ก่อน</button>')
-    +'<button id="tkUpdateNow" style="flex:1;padding:13px;border-radius:12px;border:0;background:#ff2d95;color:#fff;font-weight:800">อัพเดทเลย</button>'
-    +'</div></div>';
-  document.body.appendChild(box);
-  var later=document.getElementById('tkUpdateLater');if(later)later.onclick=closeBox;
-  document.getElementById('tkUpdateNow').onclick=function(){doUpdate(info,this);};
-}
-function doUpdate(info,btn){
-  var msg=document.getElementById('tkUpdateMsg');
-  function say(t){if(msg)msg.textContent=t;}
-  /* ถ้ามี APK ให้โหลด APK (Android จะให้กดติดตั้งเอง) */
-  if(info.apkFileId&&!info.htmlFileId){
-    say('กำลังเปิดไฟล์ติดตั้ง...');window.open(driveUrls(info.apkFileId)[2],'_blank');return;
-  }
-  if(!/^[\w-]{20,}$/.test(String(info.htmlFileId||'')))info.htmlFileId=UPDATE_HTML_FILE_ID; // version.json ไม่ได้ใส่ ID ก็ใช้ตัวที่ฝังในโค้ด
-  if(!info.htmlFileId){say('ยังไม่ได้ใส่ htmlFileId / apkFileId ใน version.json');return;}
-  btn.disabled=true;btn.textContent='กำลังโหลด...';say('กำลังโหลดเวอร์ชั่นใหม่จาก Google Drive...');
-  fetchFirst(driveUrls(info.htmlFileId),60000).then(function(r){return r.text();}).then(function(html){
-    if(!html||html.length<10000||html.indexOf('TkaraOK')<0||html.indexOf('</html>')<0)throw new Error('ไฟล์อัพเดทไม่ถูกต้อง');
-    /* ไฟล์บน Drive อาจเป็นตัวเก่าที่ยังไม่ฝัง ID: ฉีด ID + Worker ใหม่เข้าไปก่อนเก็บ ใช้ต่อได้ทุกรอบ */
-    html=html.replace(/UPDATE_VERSION_FILE_ID='[^']*'/,"UPDATE_VERSION_FILE_ID='"+UPDATE_VERSION_FILE_ID+"'");
-    if(/var UPDATE_HTML_FILE_ID='[^']*'/.test(html))html=html.replace(/var UPDATE_HTML_FILE_ID='[^']*'/,"var UPDATE_HTML_FILE_ID='"+UPDATE_HTML_FILE_ID+"'");
-    else html=html.replace("UPDATE_VERSION_FILE_ID='"+UPDATE_VERSION_FILE_ID+"';","UPDATE_VERSION_FILE_ID='"+UPDATE_VERSION_FILE_ID+"';\nvar UPDATE_HTML_FILE_ID='"+UPDATE_HTML_FILE_ID+"';");
-    html=html.split('aged-snowflake-3208.k47893756.workers.dev').join('aged-snowflake-3208.k47893756.workers.dev');
-    localStorage.setItem('tk_update_html',html);
-    localStorage.setItem('tk_update_version',String(info.version));
-    sessionStorage.removeItem('tk_update_applied');
-    say('โหลดเสร็จ กำลังเปิดเวอร์ชั่นใหม่...');
-    setTimeout(function(){location.reload();},600);
-  }).catch(function(e){
-    btn.disabled=false;btn.textContent='ลองอีกครั้ง';
-    say('อัพเดทไม่สำเร็จ: '+(e&&e.message||e)+' (เช็คการแชร์ไฟล์ใน Drive)');
-  });
-}
-window.checkForUpdate=function(manual){
-  if(!UPDATE_VERSION_FILE_ID){if(manual)toast('ยังไม่ได้ใส่ FILE_ID ของ version.json');return Promise.resolve(null);}
-  var last=Number(localStorage.getItem('tk_update_lastcheck')||0);
-  if(!manual&&Date.now()-last<UPDATE_CHECK_HOURS*3600*1000)return Promise.resolve(null);
-  localStorage.setItem('tk_update_lastcheck',String(Date.now()));
-  return fetchFirst(driveUrls(UPDATE_VERSION_FILE_ID)).then(function(r){return r.text();}).then(function(t){
-    var info=JSON.parse(t);
-    /* ถ้าไฟล์ที่แคชไว้ใหม่กว่าไฟล์หลัก ให้ใช้เลขนั้นเทียบ จะได้ไม่เตือนซ้ำ */
-    var cur=localStorage.getItem('tk_update_version')||APP_VERSION;
-    if(cmpVer(info.version,cur)>0){showBox(info);}
-    else if(manual)toast('เป็นเวอร์ชั่นล่าสุดแล้ว '+cur);
-    return info;
-  }).catch(function(e){if(manual)toast('เช็คอัพเดทไม่สำเร็จ: '+(e&&e.message||e));return null;});
-};
-/* ล้างตัวอัพเดทกลับไปไฟล์เดิม: เรียก clearUpdate() ใน console */
-window.clearUpdate=function(){localStorage.removeItem('tk_update_html');localStorage.removeItem('tk_update_version');sessionStorage.removeItem('tk_update_applied');location.reload();};
-window.TK_APP_VERSION=APP_VERSION;
-setTimeout(function(){window.checkForUpdate(false);},3000);
-})();
-</script>
-<!-- ===== /TkaraOK Auto Update ===== -->
-
 <!-- ===== MENU 7 ปุ่มในแถบเครื่องเล่น (แทนรายการเมนูเดิม) ===== -->
 <style>
 #drawer,#backdrop{display:none!important}
 #tkMenuBar{display:none;grid-template-columns:repeat(7,1fr);gap:5px;padding:2px 0 0}
 body.tk-menu #tkMenuBar{display:grid}
-body.tk-menu .controls .seek-row,body.tk-menu .controls .btn-row{display:none!important}
+body.tk-menu .controls .btn-row{display:none!important}
 .tk-mbtn{position:relative;height:56px;border-radius:5px;border:1px solid #0a0a0b;background:linear-gradient(180deg,#7a7f86,#45484e 42%,#24262a 55%,#3a3d42);color:#00e676;font-family:"Courier New",monospace;font-size:14px;font-weight:800;letter-spacing:.5px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 #000,0 3px 0 #08090a;text-shadow:0 0 7px rgba(0,230,118,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 1px}
 .tk-mbtn small{font-size:8px;letter-spacing:1.5px;color:#9aa0a6;font-weight:700;text-shadow:none}
 .tk-mbtn::after{content:"";position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:#2a0d0d;box-shadow:inset 0 1px 2px #000}
@@ -5038,7 +4917,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   function isTvFs(){
     var f = getTvFrame();
     var el = document.fullscreenElement || document.webkitFullscreenElement || null;
-    return !!(fakeFs || (f && el === f));
+    return !!(fakeFs || el);
   }
   function lockLand(){
     try{
@@ -5174,52 +5053,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </style>
 
 
-<script>
-(function(){
-  var sec=document.getElementById('secSystem');if(!sec)return;
-  var b=document.createElement('button');b.type='button';b.id='tkCheckUpdate';b.className='btn-dark';
-  b.textContent='เช็คอัพเดท (v'+window.TK_APP_VERSION+')';b.style.cssText='width:100%;padding:12px;margin-bottom:8px';
-  b.onclick=function(){if(typeof log==='function')log('กำลังเช็คอัพเดท...');window.checkForUpdate(true);};
-  (sec.querySelector('.sec-panel')||sec).prepend(b);
-})();
-</script>
-<script>
-(function(){
-  var sec=document.getElementById('secSystem');
-  if(!sec)return;
-  var host=sec.querySelector('.sec-panel')||sec;
-  if(!document.getElementById('tkCheckUpdate')){
-    var b=document.createElement('button');
-    b.type='button';
-    b.id='tkCheckUpdate';
-    b.className='btn-dark';
-    b.textContent='เช็คอัพเดท (v'+(window.TK_APP_VERSION||'1.03')+')';
-    b.style.cssText='width:100%;padding:12px;margin-bottom:8px';
-    b.onclick=function(){
-      if(typeof showStatus==='function')showStatus('กำลังเช็คอัพเดท...');
-      else if(typeof log==='function')log('กำลังเช็คอัพเดท...');
-      if(typeof window.checkForUpdate==='function')window.checkForUpdate(true);
-    };
-    host.prepend(b);
-  }
-  if(!document.getElementById('tkClearUpdate')){
-    var c=document.createElement('button');
-    c.type='button';
-    c.id='tkClearUpdate';
-    c.className='btn-dark';
-    c.textContent='ล้างแคชอัพเดท (กลับไปใช้ไฟล์เดิม)';
-    c.style.cssText='width:100%;padding:10px;margin-bottom:8px;opacity:.9';
-    c.onclick=function(){
-      try{
-        localStorage.removeItem('tk_update_html');
-        localStorage.removeItem('tk_update_version');
-        sessionStorage.removeItem('tk_update_applied');
-      }catch(_){}
-      location.reload();
-    };
-    var chk=document.getElementById('tkCheckUpdate');
-    if(chk&&chk.nextSibling)host.insertBefore(c,chk.nextSibling);
-    else host.prepend(c);
-  }
-})();
-</script>
+<style>footer.controls{padding-bottom:6px!important}.wa-playlist{margin-top:0!important}</style>
+<script>(function(){function fit(){var f=document.querySelector('footer.controls'),pl=document.getElementById('waPlaylist');if(!f||!pl)return;var ph=Math.round(pl.getBoundingClientRect().height);if(ph>0)f.style.bottom='calc('+ph+'px + env(safe-area-inset-bottom,0px))';var app=document.querySelector('.app');if(app)app.style.paddingBottom='calc('+(Math.round(f.getBoundingClientRect().height)+ph)+'px + env(safe-area-inset-bottom,0px))';}window.addEventListener('resize',fit);window.addEventListener('load',fit);try{var ro=new ResizeObserver(fit);var pl=document.getElementById('waPlaylist');if(pl)ro.observe(pl);}catch(e){}fit();setTimeout(fit,300);setTimeout(fit,1000);})();</script>
+
+<style>/* ปุ่มเมนูเท่าปุ่มเครื่องเล่น 46px อยู่กลางช่อง 56px เดิม */#tkMenuBar{height:56px!important;align-items:center!important;padding:0!important}.tk-mbtn{height:46px!important;min-height:46px!important;max-height:46px!important}</style>
+
+<style>/* ปุ่มออกจากเต็มจอต้องกดได้เสมอ */.tv-frame .tv-fs{pointer-events:auto!important;z-index:99999!important}</style>
+
+<style>/* CH VOL เลื่อนข้างได้จนช่องสุดท้าย */#qp_mel .qscroll{overflow-x:auto!important;overflow-y:hidden!important;touch-action:pan-x!important;overscroll-behavior-x:contain;scroll-padding-right:8px}#melPickBox{justify-content:start!important;width:max-content!important;min-width:100%!important;padding:0 8px 0 2px!important;box-sizing:border-box!important}</style>
