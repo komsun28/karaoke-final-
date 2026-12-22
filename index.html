@@ -438,7 +438,7 @@ html:fullscreen .tv-frame .tv-fs,.tv-frame.tk-fake-fs .tv-fs{top:auto!important;
       }
       if(screen.orientation && screen.orientation.lock){
   try{ await screen.orientation.lock('landscape'); }catch(e){}
-}(SO && !isLand){
+}if(SO && !isLand){
         try{ await SO.lock({orientation:'landscape'}); }catch(e){}
       }
       isLand=true;
@@ -5139,9 +5139,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 const TK_UPDATE = {
   currentVersion: "1.0.0",
 
-  versionFileId: "ใส่_FILE_ID_VERSION_JSON",
+  versionFileId: "1qdlTsaHrtGtBlc5LCGR24fZPEIZm4RU0",
 
-  apiKey: "ใส่_GOOGLE_DRIVE_API_KEY",
+  apiKey: "AIzaSyBnAPdpa9Sw-1U5EnU1InnQYP-6A4PBuyU",
 
   checkInterval: 6 * 60 * 60 * 1000,
 
