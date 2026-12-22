@@ -31,7 +31,7 @@ jobs:
           cp manifest.json app/www/ 2>/dev/null || true
           cd app
           npm init -y
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/local-notifications@7
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/local-notifications@7 @capacitor/screen-orientation@7
           npx cap init TkaraOK com.tkaraok.app --web-dir www
           npx cap add android
 
@@ -54,10 +54,12 @@ jobs:
           package com.tkaraok.app;
           import android.os.Bundle;
           import com.getcapacitor.BridgeActivity;
+          import com.capacitorjs.plugins.screenorientation.ScreenOrientationPlugin;
           public class MainActivity extends BridgeActivity {
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   try { registerPlugin(AllFilesAccessPlugin.class); } catch(Exception e){}
+                  try { registerPlugin(ScreenOrientationPlugin.class); } catch(Exception e){}
                   super.onCreate(savedInstanceState);
               }
           }
