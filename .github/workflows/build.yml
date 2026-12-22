@@ -27,7 +27,9 @@ jobs:
           npx cap init TkaraOK com.tkaraok.app --web-dir www
           npx cap add android
 
-      - name: Add permission, plugin and landscape
+      - name: Add permission, plugin and portrait
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
           DIR=app/android/app/src/main/java/com/tkaraok/app
           cp AllFilesAccessPlugin.java $DIR/
@@ -44,17 +46,18 @@ jobs:
           }
           JAVA
           python3 - <<'PY'
+          import os
           p='app/android/app/src/main/AndroidManifest.xml'
           s=open(p).read()
-          perms=''.join(f'<uses-permission android:name="android.permission.{n}" />\n    ' for n in
-              ['MANAGE_EXTERNAL_STORAGE','READ_EXTERNAL_STORAGE','WRITE_EXTERNAL_STORAGE','WAKE_LOCK','POST_NOTIFICATIONS'])
+          perms=''.join(f'<uses-permission android:name="android.permission.{n}" />\n    ' for n in ['MANAGE_EXTERNAL_STORAGE','READ_EXTERNAL_STORAGE','WRITE_EXTERNAL_STORAGE','WAKE_LOCK','POST_NOTIFICATIONS'])
           s=s.replace('<application',perms+'<application android:requestLegacyExternalStorage="true"',1)
-          s=s.replace('<activity','<activity android:screenOrientation="Portrait"',1)
+          s=s.replace('<activity','<activity android:screenOrientation="sensorPortrait"',1)
           open(p,'w').write(s)
           g='app/android/app/build.gradle'
-          s=open(g).read().replace('versionCode 1\n','versionCode ${{ github.run_number }} + 100\n')
+          vc=int(os.environ['RUN_NUMBER'])+100
+          s=open(g).read().replace('versionCode 1\n',f'versionCode {vc}\n')
           open(g,'w').write(s)
-          sensorPortrait
+          PY
 
       - name: Make app icon
         run: |
