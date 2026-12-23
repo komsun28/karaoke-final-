@@ -5218,7 +5218,7 @@ html .tv-frame.tk-fake-fs #fsBtn{top:auto!important;left:auto!important;right:18
 </script>
 <script>
 (function(){
-  var APP_VER='1.0.4';
+  var APP_VER='1.0.5';
   var VER_URL='https://aged-snowflake-3208.k47893756.workers.dev/version';
   var FILE_URL='https://aged-snowflake-3208.k47893756.workers.dev/file/';
   var FALLBACK_ID='1ZT8vVAArJxYrl9hUG2zwJsB5khrW0VHw';
@@ -5276,5 +5276,21 @@ html .tv-frame.tk-fake-fs #fsBtn{top:auto!important;left:auto!important;right:18
 .wa-playlist:has(.qpanel.show) .qpanel.show{flex:1!important;min-height:0!important;background:linear-gradient(180deg,#3a3d42,#17181b 12%,#101114)!important}
 footer.controls{z-index:70!important}
 </style>
+<script>
+/* กันเครื่องเล่นซ้ำจากตัวอัพเดท document.write: เก็บชุดแรก ลบชุดซ้ำทิ้ง */
+(function(){
+ function dedupe(){
+  document.querySelectorAll('footer.controls').forEach(function(e,i){ if(i>0) e.remove(); });
+  document.querySelectorAll('.app').forEach(function(e,i){ if(i>0) e.remove(); });
+  var seen={};
+  document.querySelectorAll('[id]').forEach(function(e){
+    if(seen[e.id]){ var f=e.closest('footer.controls,.app'); if(f&&document.querySelectorAll('footer.controls,.app').length>1) f.remove(); }
+    seen[e.id]=1;
+  });
+ }
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',dedupe); else dedupe();
+ setTimeout(dedupe,300); setTimeout(dedupe,1000);
+})();
+</script>
 </body>
 </html>
