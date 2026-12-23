@@ -1,5 +1,18 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8">
+<script>
+/* TkaraOK HTML update boot: ใช้ HTML ที่โหลดเก็บไว้แทนตัวเดิม */
+(function(){
+  if(window.__TK_FROM_UPDATE) return;
+  try{
+    var h=localStorage.getItem('tk_html');
+    if(h && h.indexOf('TkaraOK')>-1){
+      h=h.replace('<head>','<head><script>window.__TK_FROM_UPDATE=1<\/script>');
+      document.open(); document.write(h); document.close();
+    }
+  }catch(e){}
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>TkaraOK</title>
 <link rel="icon" type="image/png" href="icon.png">
@@ -213,6 +226,22 @@ input[type=file]{display:none}
 .qsq[style*="#333"]{color:#5a6b60!important}
 .qsw{border-radius:3px;border:1px solid #0a0a0b;background:linear-gradient(180deg,#6d7177,#3c3f44 42%,#24262a 55%,#34373c)!important;color:#00e676!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 0 #08090a;font-family:"Courier New",monospace;font-weight:700;padding:3px 10px;cursor:pointer}
 .qclose{display:none!important}
+
+/* TkaraOK 5-band sound shaping panel */
+.btn-eq{background:linear-gradient(180deg,#1766a8,#07345d 55%,#101a2b)!important;color:#dff7ff!important;border:1px solid #168bff!important;box-shadow:0 0 8px rgba(0,145,255,.55),inset 0 1px 0 rgba(255,255,255,.45)!important;font-weight:900}
+.eq-panel{display:flex;flex-direction:column;gap:7px;min-height:0}
+.eq-titlebar{display:flex;align-items:center;justify-content:space-between;color:#e8f7ff;font-weight:900;font-size:12px;letter-spacing:1px;padding:3px 2px}
+.eq-reset{border:1px solid #168bff;border-radius:5px;background:linear-gradient(180deg,#3d5268,#151e2a);color:#fff;padding:5px 10px;font-weight:800}
+.eq-bands{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;min-height:0}
+.eq-band{background:linear-gradient(180deg,#101c29,#03080d);border:1px solid #31516c;border-radius:6px;padding:7px 3px;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.eq-band strong{font-size:11px;color:#56eaff;white-space:nowrap}
+.eq-band small{font-size:10px;color:#dce7ef}
+.eq-step{width:100%;max-width:58px;min-height:37px;border:1px solid #64748b;border-radius:7px;background:linear-gradient(180deg,#727b88,#242b35 58%,#111720);color:#fff;font-size:22px;font-weight:900;box-shadow:inset 0 1px 0 #fff5,0 2px 2px #000;touch-action:manipulation}
+.eq-step:active{transform:translateY(1px);filter:brightness(1.25)}
+.eq-value{font-family:monospace;font-size:14px;font-weight:900;color:#39ff91;text-shadow:0 0 6px #00e676;white-space:nowrap}
+.eq-meter{height:7px;width:72%;max-width:42px;border-radius:5px;background:linear-gradient(90deg,#00d66b,#c5ff28);box-shadow:0 0 6px #00e676}
+.eq-footer{font-size:10px;color:#9bb6c9;text-align:center}
+@media(max-width:380px){.eq-band{padding:5px 1px}.eq-band strong{font-size:10px}.eq-step{min-height:33px;font-size:19px}.eq-value{font-size:12px}}
 #melCurLbl{color:#57ff9a;font-family:"Courier New",monospace}
 .topbar{display:none!important}
 .drawer{top:auto;bottom:0;left:0;right:0;width:auto;height:min(74dvh,640px);background:linear-gradient(180deg,#3a3d42,#17181b 8%,#101114);border-right:none;border-top:1px solid #8b9096;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 -10px 30px rgba(0,0,0,.7);transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:60}
@@ -411,7 +440,16 @@ html:fullscreen .tv-frame .tv-fs,.tv-frame.tk-fake-fs .tv-fs{top:auto!important;
 #bgTaskBar{background:linear-gradient(180deg,#4a4d52,#2b2d31 12%,#17181b 55%,#232529)!important;border:1px solid #0a0a0b!important;border-radius:6px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 0 #08090a!important;color:#00e676!important;font-family:"Courier New",monospace}
 #statusToast{background:#000!important;border:1px solid rgba(90,255,150,.35)!important;border-radius:3px!important;color:#00e676!important;font-family:"Courier New",monospace;box-shadow:inset 0 2px 8px #000}
 </style>
-</head><body><script type="text/plain">
+<style>/* EQ 6CH แสดงตลอด แบบเฟดเดอร์ CH VOL */
+.eq-always{display:flex;flex-direction:column;flex:none;margin-top:5px}
+/* เว้นขอบล่างกันปุ่มระบบ Android ใน APK (safe-area ใน WebView มักเป็น 0) */
+.wa-playlist{padding-bottom:calc(38px + env(safe-area-inset-bottom,0px))!important}
+#eqBands{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(46px,1fr);gap:6px;min-height:118px;width:100%;box-sizing:border-box}
+.eq-always .qscroll{overflow-x:auto;overflow-y:hidden}
+.eqfader .chf-name{font-size:11px}
+.eqfader .chf-track::after{content:"";position:absolute;left:-8px;right:-8px;top:50%;height:2px;background:#ffd700;box-shadow:0 0 5px rgba(255,215,0,.8);z-index:2}
+.eqfader .chf-val{font-size:10px;white-space:nowrap}
+</style></head><body><script type="text/plain">
 (function(){
   if(window.__tkFs) return; window.__tkFs=1;
   var SO=null, isLand=false, busy=false, tries=0;
@@ -570,6 +608,11 @@ html:fullscreen .tv-frame .tv-fs,.tv-frame.tk-fake-fs .tv-fs{top:auto!important;
     <div class="qhint">กดค้างแล้วเลื่อนขึ้นลงปรับเสียง · แตะไฟแดงเปิด/ปิดช่อง · แตะสองครั้ง = 100%</div>
   </div>
 </div>
+  <div class="eq-always" id="qp_eq">
+    <div class="qhead"><span>🎚️ EQ 6 CH</span><button type="button" class="qsw" onclick="resetAudioEQ()">RESET 0 dB</button></div>
+    <div class="qscroll"><div class="qgrid" id="eqBands"></div></div>
+    <div class="qhint">กดค้างแล้วเลื่อนขึ้นลงปรับเสียง · แตะไฟแดง = 0 dB · แตะสองครั้ง = 0 dB</div>
+  </div>
   </div>
 </div>
 
@@ -1662,7 +1705,10 @@ function ensureCtx(){
   compressor=audioCtx.createDynamicsCompressor();
   masterGain=audioCtx.createGain();
   masterGain.gain.value=Number($('vol').value)/100;
-  compressor.connect(masterGain);
+  initAudioEQ(audioCtx);
+  compressor.connect(eqFilters[0]);
+  for(let i=0;i<eqFilters.length-1;i++) eqFilters[i].connect(eqFilters[i+1]);
+  eqFilters[eqFilters.length-1].connect(masterGain);
   masterGain.connect(audioCtx.destination);
   getNoiseBuffer(audioCtx);
   return audioCtx;
@@ -2963,6 +3009,27 @@ function toggleChPanel(){
   renderMelodyPick();
   showQPanel('mel', !el.classList.contains('show'));
 }
+
+// ---------- 6-band master audio EQ (แสดงตลอด) ----------
+const EQ_BANDS=[{name:'เบสต่ำ',hz:60,type:'lowshelf'},{name:'ทุ้ม',hz:250,type:'peaking'},{name:'กลางต่ำ',hz:500,type:'peaking'},{name:'กลาง',hz:1000,type:'peaking'},{name:'แหลม',hz:4000,type:'peaking'},{name:'ใส',hz:12000,type:'highshelf'}];
+let eqFilters=[],eqValues=[0,0,0,0,0,0];
+try{const saved=JSON.parse(localStorage.getItem('tk_audioEQ6')||localStorage.getItem('tk_audioEQ5')||'null');if(Array.isArray(saved)&&(saved.length===6||saved.length===5)){const s=saved.length===5?[saved[0],saved[1],0,saved[2],saved[3],saved[4]]:saved;eqValues=s.map(v=>Math.max(-12,Math.min(12,Number(v)||0)));}}catch(e){}
+function initAudioEQ(ctx){
+ if(eqFilters.length) return;
+ eqFilters=EQ_BANDS.map((b,i)=>{const f=ctx.createBiquadFilter();f.type=b.type;f.frequency.value=b.hz;f.Q.value=0.85;f.gain.value=eqValues[i];return f;});
+}
+function setAudioEQ(i,v){i=Math.max(0,Math.min(5,Number(i)));eqValues[i]=Math.max(-12,Math.min(12,Number(v)||0));if(eqFilters[i]&&audioCtx)eqFilters[i].gain.setTargetAtTime(eqValues[i],audioCtx.currentTime,0.025);try{localStorage.setItem('tk_audioEQ6',JSON.stringify(eqValues));}catch(e){}updateEqFader(i);}
+function stepAudioEQ(i,delta){setAudioEQ(i,eqValues[i]+delta);}
+function resetAudioEQ(){eqValues=[0,0,0,0,0,0];eqValues.forEach((v,i)=>{if(eqFilters[i]&&audioCtx)eqFilters[i].gain.setTargetAtTime(0,audioCtx.currentTime,0.025);});try{localStorage.setItem('tk_audioEQ6',JSON.stringify(eqValues));}catch(e){}renderAudioEQ();}
+function eqPct(i){return (eqValues[i]+12)/24*100;}
+function updateEqFader(i){const pct=eqPct(i),f=document.querySelector('[data-eqfill="'+i+'"]'),h=document.querySelector('[data-eqhandle="'+i+'"]'),v=document.querySelector('[data-eqval="'+i+'"]');if(f)f.style.height=pct+'%';if(h)h.style.bottom='calc('+pct+'% - 7px)';if(v)v.textContent=(eqValues[i]>0?'+':'')+eqValues[i]+'dB';}
+function renderAudioEQ(){const box=$('eqBands');if(!box)return;box.innerHTML=EQ_BANDS.map((b,i)=>{const pct=eqPct(i);return '<div class="chfader eqfader" role="slider" aria-label="EQ '+b.name+'" onpointerdown="eqFaderDown(event,'+i+')" onpointermove="eqFaderMove(event,'+i+')" onpointerup="eqFaderUp(event,'+i+')" onpointercancel="eqFaderUp(event,'+i+')" ondblclick="setAudioEQ('+i+',0)"><button type="button" class="chf-led" title="0 dB" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();setAudioEQ('+i+',0)"></button><div class="chf-name">'+b.name+'</div><div class="chf-track" data-eqtrack="'+i+'"><i class="chf-fill" data-eqfill="'+i+'" style="height:'+pct+'%"></i><i class="chf-handle" data-eqhandle="'+i+'" style="bottom:calc('+pct+'% - 7px)"></i></div><div class="chf-val" data-eqval="'+i+'">'+(eqValues[i]>0?'+':'')+eqValues[i]+'dB</div></div>';}).join('');}
+let _eqDrag=null;
+function eqFaderSet(e,i){const tr=document.querySelector('[data-eqtrack="'+i+'"]');if(!tr)return;const r=tr.getBoundingClientRect();const ratio=1-Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));setAudioEQ(i,Math.round(ratio*24-12));}
+function eqFaderDown(e,i){e.preventDefault();_eqDrag=i;try{e.currentTarget.setPointerCapture(e.pointerId);}catch(_){}eqFaderSet(e,i);}
+function eqFaderMove(e,i){if(_eqDrag===i)eqFaderSet(e,i);}
+function eqFaderUp(e,i){if(_eqDrag===i)_eqDrag=null;}
+renderAudioEQ();
 function toggleMuteMelody(){ toggleChMute(melodyCh); }
 
 // ---------- Controls & Files ----------
@@ -5151,19 +5218,63 @@ html .tv-frame.tk-fake-fs #fsBtn{top:auto!important;left:auto!important;right:18
 </script>
 <script>
 (function(){
-  var APP_VER='1.0.3';
+  var APP_VER='1.0.4';
   var VER_URL='https://aged-snowflake-3208.k47893756.workers.dev/version';
-  var APK='https://drive.google.com/uc?export=download&id=1ZT8vVAArJxYrl9hUG2zwJsB5khrW0VHw';
-  log('TkaraOK เวอร์ชัน '+APP_VER);
+  var FILE_URL='https://aged-snowflake-3208.k47893756.workers.dev/file/';
+  var FALLBACK_ID='1ZT8vVAArJxYrl9hUG2zwJsB5khrW0VHw';
+  var curVer=APP_VER;
+  try{ var sv=localStorage.getItem('tk_ver'); if(sv && sv.localeCompare(curVer,undefined,{numeric:true})>0) curVer=sv; }catch(e){}
+  log('TkaraOK เวอร์ชัน '+curVer);
   setTimeout(function(){
     fetch(VER_URL,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(v){
-      if(v&&v.version&&v.version.localeCompare(APP_VER,undefined,{numeric:true})>0){
-        log('มีเวอร์ชันใหม่ '+v.version);
-        if(confirm('มีเวอร์ชันใหม่ '+v.version+' โหลดเลยไหม')) window.open(APK,'_system');
-      }
-    }).catch(function(e){ log('เช็กอัปเดตไม่ได้: '+e.message); });
+      if(!v||!v.version||v.version.localeCompare(curVer,undefined,{numeric:true})<=0) return;
+      log('มีเวอร์ชันใหม่ '+v.version);
+      if(!confirm('มีเวอร์ชันใหม่ '+v.version+' อัพเดทเลยไหม')) return;
+      var id=v.htmlFileId||FALLBACK_ID;
+      return fetch(FILE_URL+id,{cache:'no-store'}).then(function(r){
+        if(!r.ok) throw new Error('โหลดไฟล์ใหม่ไม่ได้ HTTP '+r.status);
+        return r.text();
+      }).then(function(html){
+        if(html.indexOf('TkaraOK')<0||html.indexOf('</html>')<0) throw new Error('ไฟล์ที่โหลดมาไม่ใช่ index.html');
+        localStorage.setItem('tk_html',html);
+        localStorage.setItem('tk_ver',v.version);
+        alert('อัพเดทเป็นเวอร์ชัน '+v.version+' แล้ว');
+        location.reload();
+      });
+    }).catch(function(e){ log('อัพเดทไม่ได้: '+e.message); alert('อัพเดทไม่ได้: '+e.message); });
   },3000);
 })();
 </script>
+<style>/* เมนูแสดงเหนือแถบปุ่ม พร้อมเอฟเฟกต์เลื่อนเข้า */
+#tkMenuPanel{top:auto!important;left:6px!important;right:6px!important;width:auto!important;max-height:none!important;border-radius:14px!important;box-shadow:0 8px 30px rgba(0,0,0,.8)!important;border:1px solid #666!important;overflow:hidden}
+@keyframes tkL{from{transform:translateX(-110%)}to{transform:none}}
+@keyframes tkR{from{transform:translateX(110%)}to{transform:none}}
+@keyframes tkT{from{transform:translateY(-110%)}to{transform:none}}
+@keyframes tkB{from{transform:translateY(60%);opacity:0}to{transform:none;opacity:1}}
+@keyframes tkC{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes tkF{from{transform:perspective(700px) rotateY(-90deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes tkS{from{transform:rotate(-14deg) scale(.5);opacity:0}to{transform:none;opacity:1}}
+</style>
+<script>
+(function(){
+  var FX=['tkL','tkB','tkT','tkC','tkR','tkF','tkS'];
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('.tk-mbtn,#tkHaeSetBtn'); if(!b) return;
+    var p=document.getElementById('tkMenuPanel'), bar=document.getElementById('tkMenuBar');
+    if(!p||!bar) return;
+    var h=window.innerHeight, t=bar.getBoundingClientRect().top;
+    if(t<220) t=h; // จอเตี้ยมาก ให้ใช้เต็มความสูง
+    p.style.setProperty('bottom',(h-t+4)+'px','important');
+    p.style.setProperty('height',(t-12)+'px','important');
+    p.style.animation='none'; void p.offsetWidth;
+    p.style.animation=(FX[+b.dataset.i]||'tkC')+' .28s ease-out';
+  });
+})();
+</script>
+<style>/* เปิดเมนูรถแห่/ช่องเสียง: เมนูลอยทับ EQ เต็มพื้นที่ ไม่โดนบีบ */
+.wa-playlist:has(.qpanel.show) #quickPanels{position:absolute!important;left:8px!important;right:8px!important;top:30px!important;bottom:6px!important;height:auto!important;z-index:60!important;display:flex!important}
+.wa-playlist:has(.qpanel.show) .qpanel.show{flex:1!important;min-height:0!important;background:linear-gradient(180deg,#3a3d42,#17181b 12%,#101114)!important}
+footer.controls{z-index:70!important}
+</style>
 </body>
 </html>
