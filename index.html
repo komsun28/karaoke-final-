@@ -482,32 +482,7 @@ html:fullscreen .tv-frame .tv-fs,.tv-frame.tk-fake-fs .tv-fs{top:auto!important;
   else hook();
 })();
 </script>
-<script type="text/plain">
-(function(){
-  if(window.__tkUpd) return;
-  window.__tkUpd=1;
-  var V='https://raw.githubusercontent.com/komsun28/karaoke-final-/main/version.json';
-  var K='tk_ver';
-  async function c(){
-    try{
-      var r=await fetch(V+'?t='+Date.now());
-      if(!r.ok) return;
-      var d=await r.json();
-      var cur=localStorage.getItem(K)||'1.0.0';
-      if(d.version && d.version!==cur){
-        var b=document.createElement('div');
-        b.id='tkUpd';
-        b.style.cssText='position:fixed;top:0;left:0;right:0;background:#c00;color:#fff;padding:10px;z-index:999999;text-align:center;font:600 13px system-ui;box-shadow:0 2px 8px rgba(0,0,0,.4)';
-        b.innerHTML='🎵 มีเวอร์ชันใหม่ <b>v'+d.version+'</b>! <button onclick="window.location.href=\'https://github.com/komsun28/karaoke-final-/releases/latest/download/app-debug.apk\'" style="margin:0 6px;padding:4px 12px;background:#fff;color:#c00;border:0;border-radius:4px;font-weight:700">อัพเดท</button><button onclick="document.getElementById(\'tkUpd\').style.display=\'none\'" style="padding:4px 8px;background:transparent;color:#fff;border:1px solid #fff;border-radius:4px">✕</button>';
-        document.body.appendChild(b);
-        localStorage.setItem(K,d.version);
-      }
-    }catch(e){}
-  }
-  c();
-  setInterval(c,300000);
-})();
-</script>
+
 
 
 <div id="allFilesModal" role="dialog" aria-modal="true" aria-labelledby="afTitle">
@@ -4061,7 +4036,7 @@ async function scanWithNative(B,abs){
     hs.push(await B.addListener('scanProgress',ev=>{ ui.set('พบ '+Number(ev.files).toLocaleString()+' ไฟล์ • '+Number(ev.dirs).toLocaleString()+' โฟลเดอร์'); }));
     const r=await B.scanFolder({path:abs,exts:['emk','mid','midi','kar','mp3','wav'],batch:1000});
     for(let i=0;i<40 && seen<r.files;i++) await new Promise(x=>setTimeout(x,100)); // รอให้ก้อนสุดท้ายมาถึง
-    ui.set('กำลังบันทึกรายการ...'); _dzSave(_dzc);
+    ui.set('กำลังบันทึกรายการ...');
     renderPlaylist(); renderQueue();
     if(fresh.length) await idbAddSongs(fresh);
     const summary=(r.cancelled?'⏹ ยกเลิกสแกน: ':'✅ สแกนเสร็จ: ')+'ใหม่ '+fresh.length+' · พบ '+r.files+' ไฟล์ · รวม '+songs.length;
@@ -5176,9 +5151,9 @@ html .tv-frame.tk-fake-fs #fsBtn{top:auto!important;left:auto!important;right:18
 </script>
 <script>
 (function(){
-  var APP_VER='1.0.2';
+  var APP_VER='1.0.3';
   var VER_URL='https://aged-snowflake-3208.k47893756.workers.dev/version';
-  var APK='https://github.com/komsun28/karaoke-final-/releases/latest/download/app-debug.apk';
+  var APK='https://drive.google.com/uc?export=download&id=1ZT8vVAArJxYrl9hUG2zwJsB5khrW0VHw';
   log('TkaraOK เวอร์ชัน '+APP_VER);
   setTimeout(function(){
     fetch(VER_URL,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(v){
